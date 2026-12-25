@@ -99,6 +99,7 @@ fun TimelineScreen(
             StoryCardsRow(
                 cards = storyCards,
                 onCardClick = { card -> storyCardsViewModel?.prepareViewer(card.id) },
+                onCardLongClick = { eventHandler.navigate(Screen.StoryCardsSettingsScreen()) },
                 sharedTransitionScope = sharedTransitionScope,
                 animatedVisibilityScope = animatedContentScope,
                 modifier = Modifier.padding(vertical = 8.dp),

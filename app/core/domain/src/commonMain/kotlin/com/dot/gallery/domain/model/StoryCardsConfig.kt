@@ -15,7 +15,8 @@ import kotlinx.serialization.Serializable
 data class StoryCardsConfig(
     val enabled: Boolean = true,
     val cardOrder: List<StoryCardType> = StoryCardType.entries.toList(),
-    val disabledTypes: Set<StoryCardType> = emptySet()
+    val disabledTypes: Set<StoryCardType> = emptySet(),
+    val includedAlbumIds: Set<Long> = emptySet(),
 ) {
     /** cardOrder with any newly-added types appended (handles config persisted before the type existed). */
     val normalizedOrder: List<StoryCardType>

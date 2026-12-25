@@ -223,17 +223,22 @@ private suspend fun mediaMetadataFromImageBundle(
 }
 
 private fun mediaMetadataFromVideoBundle(mediaId: Long, bundle: Bundle?, probe: VideoProbe?): MediaMetadata {
+    val rawLat = if (bundle?.containsKey(Keys.KEY_GPS_LAT) == true) bundle.getDouble(Keys.KEY_GPS_LAT) else probe?.gpsLatitude
+    val rawLon = if (bundle?.containsKey(Keys.KEY_GPS_LON) == true) bundle.getDouble(Keys.KEY_GPS_LON) else probe?.gpsLongitude
+    val (gpsLat, gpsLon) = if (rawLat != null && rawLon != null && !isRedactedCoordinate(rawLat, rawLon)) {
+        rawLat to rawLon
+    } else null to null
     return MediaMetadata(
         mediaId = mediaId,
         imageDescription = null,
-        dateTimeOriginal = null,
-        manufacturerName = null,
-        modelName = null,
+        dateTimeOriginal = bundle?.getString(Keys.KEY_DATETIME_ORIGINAL) ?: probe?.dateTimeOriginal,
+        manufacturerName = bundle?.getString(Keys.KEY_MANUFACTURER),
+        modelName = bundle?.getString(Keys.KEY_MODEL),
         aperture = null,
         exposureTime = null,
         iso = null,
-        gpsLatitude = null,
-        gpsLongitude = null,
+        gpsLatitude = gpsLat,
+        gpsLongitude = gpsLon,
         gpsLocationName = null,
         gpsLocationNameCountry = null,
         gpsLocationNameCity = null,
@@ -267,11 +272,15 @@ data class VideoProbe(
     val videoWidth: Int? = null,
     val videoHeight: Int? = null,
     val frameRate: Float? = null,
-    val bitRate: Int? = null
+    val bitRate: Int? = null,
+    val dateTimeOriginal: String? = null,
+    val gpsLatitude: Double? = null,
+    val gpsLongitude: Double? = null,
 ) {
     val isEmpty: Boolean
         get() = durationMs == null && videoWidth == null && videoHeight == null &&
-                frameRate == null && bitRate == null
+                frameRate == null && bitRate == null && dateTimeOriginal == null &&
+                gpsLatitude == null
 
     /** Present fields win; [other] only backfills what this probe lacks. */
     fun mergeMissing(other: VideoProbe?): VideoProbe =
@@ -280,7 +289,10 @@ data class VideoProbe(
             videoWidth = videoWidth ?: other.videoWidth,
             videoHeight = videoHeight ?: other.videoHeight,
             frameRate = frameRate ?: other.frameRate,
-            bitRate = bitRate ?: other.bitRate
+            bitRate = bitRate ?: other.bitRate,
+            dateTimeOriginal = dateTimeOriginal ?: other.dateTimeOriginal,
+            gpsLatitude = gpsLatitude ?: other.gpsLatitude,
+            gpsLongitude = gpsLongitude ?: other.gpsLongitude,
         )
 }
 
@@ -318,6 +330,22 @@ private fun probeVideoMetadataInProcess(context: Context, uri: Uri): VideoProbe?
                     ?: retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_FRAME_COUNT)
                         ?.toFloatOrNull()
                         ?.let { frames -> durationMs?.takeIf { it > 0 }?.let { frames / (it / 1000f) } }
+                val rawDate = retriever
+                    .extractMetadata(MediaMetadataRetriever.METADATA_KEY_DATE)
+                    ?.trim()
+                    ?.takeIf { parseCaptureTimestamp(it) != null }
+                val rawLoc = retriever
+                    .extractMetadata(MediaMetadataRetriever.METADATA_KEY_LOCATION)
+                    ?.trim()
+                    ?.let { loc ->
+                        Regex("""([+-]\d+(?:\.\d+)?)([+-]\d+(?:\.\d+)?)""").find(loc)?.let { m ->
+                            val lat = m.groupValues[1].toDoubleOrNull()
+                            val lon = m.groupValues[2].toDoubleOrNull()
+                            if (lat != null && lon != null && lat in -90.0..90.0 && lon in -180.0..180.0 &&
+                                !isRedactedCoordinate(lat, lon)
+                            ) lat to lon else null
+                        }
+                    }
                 VideoProbe(
                     durationMs = durationMs,
                     videoWidth = retriever
@@ -329,7 +357,10 @@ private fun probeVideoMetadataInProcess(context: Context, uri: Uri): VideoProbe?
                     frameRate = frameRate,
                     bitRate = retriever
                         .extractMetadata(MediaMetadataRetriever.METADATA_KEY_BITRATE)
-                        ?.toIntOrNull()
+                        ?.toIntOrNull(),
+                    dateTimeOriginal = rawDate,
+                    gpsLatitude = rawLoc?.first,
+                    gpsLongitude = rawLoc?.second,
                 )
             } finally {
                 retriever.release()

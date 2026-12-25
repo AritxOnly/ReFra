@@ -16,7 +16,9 @@ import androidx.compose.ui.graphics.Color
 import com.dot.gallery.core.LocalMediaDistributor
 import com.dot.gallery.core.presentation.components.GalleryDetailAction
 import com.dot.gallery.core.presentation.components.GalleryPageTopBarAction
+import com.dot.gallery.data.model.MediaMetadataState
 import com.dot.gallery.domain.model.Album
+import com.dot.gallery.domain.model.MediaSourceFilter
 import com.dot.gallery.domain.model.MediaState
 import com.dot.gallery.domain.model.MediaTypeFilter
 import com.dot.gallery.domain.model.TimelineFilter
@@ -37,10 +39,12 @@ fun encodeTimelineFilter(filter: TimelineFilter): List<Any> = listOf(
     filter.favoritesOnly,
     ArrayList(filter.selectedYears),
     ArrayList(filter.selectedAlbumIds),
+    filter.sourceFilter.name,
 )
 
 fun decodeTimelineFilter(values: List<Any?>): TimelineFilter = TimelineFilter(
     mediaType = MediaTypeFilter.entries.firstOrNull { it.name == values.getOrNull(0) } ?: MediaTypeFilter.ALL,
+    sourceFilter = MediaSourceFilter.entries.firstOrNull { it.name == values.getOrNull(4) } ?: MediaSourceFilter.ALL,
     favoritesOnly = values.getOrNull(1) as? Boolean ?: false,
     selectedYears = (values.getOrNull(2) as? List<*>)?.filterIsInstance<Int>()?.toSet().orEmpty(),
     selectedAlbumIds = (values.getOrNull(3) as? List<*>)?.filterIsInstance<Long>()?.toSet().orEmpty(),
@@ -97,6 +101,7 @@ fun rememberFilteredMediaPageState(
     val settings by distributor.settingsFlow.collectAsState()
     val groupSimilarMedia by distributor.groupSimilarMedia.collectAsState()
     val enabledGroupTypes by distributor.enabledGroupTypes.collectAsState()
+    val metadataState by distributor.metadataFlow.collectAsState(initial = MediaMetadataState())
     val albumSourceIdsById = remember(albums) {
         albums.associate { album -> album.id to album.sourceAlbumIds.toSet() }
     }
@@ -111,6 +116,7 @@ fun rememberFilteredMediaPageState(
         groupSimilarMedia = groupSimilarMedia,
         enabledGroupTypes = enabledGroupTypes,
         albumId = albumId,
+        metadataMap = metadataState.metadataMap,
     )
 }
 

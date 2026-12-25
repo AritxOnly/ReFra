@@ -1429,10 +1429,12 @@ object Settings {
         fun rememberStoryCardsConfig() =
             rememberPreference(SettingsKeys.storyCardsConfig)
 
+        private val storyCardsJson = Json { ignoreUnknownKeys = true }
+
         fun getStoryCardsConfig(context: Context) =
             context.activeDataStore.data.map {
                 it[STORY_CARDS_CONFIG]?.let { json ->
-                    runCatching { Json.decodeFromString<com.dot.gallery.domain.model.StoryCardsConfig>(json) }.getOrNull()
+                    runCatching { storyCardsJson.decodeFromString<com.dot.gallery.domain.model.StoryCardsConfig>(json) }.getOrNull()
                 } ?: com.dot.gallery.domain.model.StoryCardsConfig()
             }
 

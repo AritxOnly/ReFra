@@ -8,8 +8,9 @@ package com.dot.gallery.app.presentation.storycards.components
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -113,6 +114,7 @@ fun storyCardScrimTag(id: Long) = "StoryCards.Scrim.$id"
 fun StoryCardsRow(
     cards: List<StoryCard>?,
     onCardClick: (card: StoryCard) -> Unit,
+    onCardLongClick: ((card: StoryCard) -> Unit)? = null,
     sharedTransitionScope: SharedTransitionScope? = null,
     animatedVisibilityScope: AnimatedVisibilityScope? = null,
     modifier: Modifier = Modifier,
@@ -145,6 +147,7 @@ fun StoryCardsRow(
                         StoryCardItem(
                             card = card,
                             onClick = { onCardClick(card) },
+                            onLongClick = onCardLongClick?.let { cb -> { cb(card) } },
                             modifier = storySharedModifier(card.id, sharedTransitionScope, animatedVisibilityScope)
                                 .width(itemWidth)
                                 .height(StoryCardHeight)
@@ -169,6 +172,7 @@ fun StoryCardsRow(
                     StoryCardItem(
                         card = card,
                         onClick = { onCardClick(card) },
+                        onLongClick = onCardLongClick?.let { cb -> { cb(card) } },
                         captionBounds = { itemDrawInfo.maskRect },
                         modifier = storySharedModifier(card.id, sharedTransitionScope, animatedVisibilityScope)
                             .maskClip(RoundedCornerShape(StoryCardCornerRadius))
@@ -223,10 +227,12 @@ private fun LoadingStoryCardsRow(modifier: Modifier, contentPadding: PaddingValu
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun StoryCardItem(
     card: StoryCard,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
     captionBounds: (() -> Rect)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -238,7 +244,10 @@ private fun StoryCardItem(
         modifier = modifier
             .fillMaxSize()
             .clip(RoundedCornerShape(StoryCardCornerRadius))
-            .clickable(onClick = onClick)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick,
+            )
             .semantics {
                 role = Role.Button
                 contentDescription = cardDescription

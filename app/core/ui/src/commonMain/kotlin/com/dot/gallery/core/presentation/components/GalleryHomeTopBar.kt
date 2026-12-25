@@ -166,30 +166,20 @@ fun GalleryHomeTopBar(
                 if (currentStatus != null) {
                     currentStatus()
                 } else if (!brandTitle.isNullOrBlank()) {
-                    Row(
+                    Box(
                         modifier = Modifier
                             .clip(CircleShape)
                             .clickable(onClick = onBrandClick)
-                            .padding(horizontal = 6.dp, vertical = 6.dp)
+                            .padding(horizontal = 4.dp, vertical = 6.dp)
                             .testTag(GalleryHomeBrandTag),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(7.dp),
+                        contentAlignment = Alignment.CenterStart,
                     ) {
-                        Icon(
-                            painter = painterResource(Res.drawable.refra_mark),
-                            contentDescription = brandDescription,
-                            modifier = Modifier.size(24.dp).graphicsLayer {
-                                scaleX = 1.65f
-                                scaleY = 1.65f
-                            },
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
                         Text(
                             text = brandTitle,
                             style = MaterialTheme.typography.titleLarge.copy(
-                                fontSize = 20.sp,
+                                fontSize = 22.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                letterSpacing = (-0.3).sp,
+                                letterSpacing = (-0.4).sp,
                             ),
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,

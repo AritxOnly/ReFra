@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Settings
@@ -55,6 +56,7 @@ import com.dot.gallery.generated.resources.help_title
 import com.dot.gallery.generated.resources.help_whats_new
 import com.dot.gallery.generated.resources.more_options
 import com.dot.gallery.generated.resources.settings_title
+import com.dot.gallery.generated.resources.story_cards_settings_title
 import com.dot.gallery.ui.theme.GalleryChrome
 import com.dot.gallery.ui.theme.Spacing
 import kotlinx.coroutines.launch
@@ -121,6 +123,13 @@ fun TimelineNavActions(extraItems: List<OptionItem> = emptyList()) {
                 ),
             )
         }
+        add(
+            OptionItem(
+                icon = Icons.Outlined.AutoStories,
+                text = stringResource(Res.string.story_cards_settings_title),
+                onClick = { openRoute(Screen.StoryCardsSettingsScreen()) },
+            ),
+        )
         add(
             OptionItem(
                 icon = Icons.AutoMirrored.Outlined.HelpOutline,

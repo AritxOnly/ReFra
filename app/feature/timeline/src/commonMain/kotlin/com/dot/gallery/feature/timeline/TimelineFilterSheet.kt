@@ -31,6 +31,7 @@ import com.dot.gallery.core.presentation.components.sheetRowPosition
 import com.dot.gallery.core.ui.util.AppBottomSheetState
 import com.dot.gallery.domain.model.Album
 import com.dot.gallery.domain.model.LastSort
+import com.dot.gallery.domain.model.MediaSourceFilter
 import com.dot.gallery.domain.model.MediaTypeFilter
 import com.dot.gallery.domain.model.TimelineFilter
 import com.dot.gallery.domain.util.OrderType
@@ -41,12 +42,15 @@ import com.dot.gallery.feature.timeline.generated.resources.capture_time_summary
 import com.dot.gallery.feature.timeline.generated.resources.favorites
 import com.dot.gallery.feature.timeline.generated.resources.file_name_summary
 import com.dot.gallery.feature.timeline.generated.resources.filter_all
+import com.dot.gallery.feature.timeline.generated.resources.filter_camera
+import com.dot.gallery.feature.timeline.generated.resources.filter_capture_source
 import com.dot.gallery.feature.timeline.generated.resources.filter_display
 import com.dot.gallery.feature.timeline.generated.resources.filter_reset
 import com.dot.gallery.feature.timeline.generated.resources.filter_source
 import com.dot.gallery.feature.timeline.generated.resources.filter_status
 import com.dot.gallery.feature.timeline.generated.resources.filter_time
 import com.dot.gallery.feature.timeline.generated.resources.filter_type
+import com.dot.gallery.feature.timeline.generated.resources.filter_web
 import com.dot.gallery.feature.timeline.generated.resources.modified_time_summary
 import com.dot.gallery.feature.timeline.generated.resources.order_by
 import com.dot.gallery.feature.timeline.generated.resources.photos
@@ -254,6 +258,28 @@ fun ColumnScope.TimelineFilterSheetContent(
             label = stringResource(Res.string.videos),
             selected = filter.mediaType == MediaTypeFilter.VIDEOS,
             onClick = { onFilterChange(filter.copy(mediaType = MediaTypeFilter.VIDEOS)) }
+        )
+    }
+
+    SheetSectionLabel(stringResource(Res.string.filter_capture_source))
+    ChipRow {
+        TimelineFilterChip(
+            label = stringResource(Res.string.filter_all),
+            selected = filter.sourceFilter == MediaSourceFilter.ALL,
+            role = Role.RadioButton,
+            onClick = { onFilterChange(filter.copy(sourceFilter = MediaSourceFilter.ALL)) }
+        )
+        TimelineFilterChip(
+            label = stringResource(Res.string.filter_camera),
+            selected = filter.sourceFilter == MediaSourceFilter.CAMERA,
+            role = Role.RadioButton,
+            onClick = { onFilterChange(filter.copy(sourceFilter = MediaSourceFilter.CAMERA)) }
+        )
+        TimelineFilterChip(
+            label = stringResource(Res.string.filter_web),
+            selected = filter.sourceFilter == MediaSourceFilter.WEB,
+            role = Role.RadioButton,
+            onClick = { onFilterChange(filter.copy(sourceFilter = MediaSourceFilter.WEB)) }
         )
     }
 

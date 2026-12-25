@@ -145,6 +145,7 @@ fun TimelineContent(
         groupByYear = groupByYear,
         groupSimilarMedia = groupSimilarMedia,
         enabledGroupTypes = enabledGroupTypes,
+        metadataMap = metadataState.value.metadataMap,
     )
 
     val selector = LocalMediaSelector.current

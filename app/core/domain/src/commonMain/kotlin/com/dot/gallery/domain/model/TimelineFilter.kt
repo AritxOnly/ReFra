@@ -17,12 +17,14 @@ import kotlinx.serialization.Serializable
 @Stable
 data class TimelineFilter(
     val mediaType: MediaTypeFilter = MediaTypeFilter.ALL,
+    val sourceFilter: MediaSourceFilter = MediaSourceFilter.ALL,
     val favoritesOnly: Boolean = false,
     val selectedYears: Set<Int> = emptySet(),
     val selectedAlbumIds: Set<Long> = emptySet(),
 ) {
     val isActive: Boolean
         get() = mediaType != MediaTypeFilter.ALL ||
+                sourceFilter != MediaSourceFilter.ALL ||
                 favoritesOnly ||
                 selectedYears.isNotEmpty() ||
                 selectedAlbumIds.isNotEmpty()

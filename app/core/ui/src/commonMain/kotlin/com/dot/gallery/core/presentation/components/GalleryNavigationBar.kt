@@ -211,8 +211,9 @@ fun RowScope.GalleryNavBarItem(
     )
     Row(
         modifier = Modifier
-            .height(ComponentSize.NavigationBarHeight)
+            .height(ComponentSize.NavigationBarHeight - 14.dp)
             .width(104.dp)
+            .clip(CircleShape)
             .testTag(galleryNavigationItemTag(navItem.route))
             .selectable(
                 selected = isSelected,

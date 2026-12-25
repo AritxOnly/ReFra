@@ -488,6 +488,14 @@
     <string name="story_cards_settings_title">Story Cards</string>
     <string name="story_cards_enabled">Show Story Cards</string>
     <string name="story_cards_enabled_summary">Display story cards above the timeline</string>
+    <string name="story_cards_albums_title">Highlight albums</string>
+    <string name="story_cards_albums_all">All albums</string>
+    <string name="story_cards_albums_selected_summary">%1$d albums selected</string>
+    <string name="story_cards_albums_sheet_title">Choose albums for highlights</string>
+    <string name="story_cards_albums_sheet_subtitle">Only selected albums will appear in timeline stories. Leave empty to include all albums.</string>
+    <string name="story_cards_albums_clear">All albums</string>
+    <string name="story_cards_albums_done">Done</string>
+    <string name="story_cards_albums_empty">No albums available</string>
     <string name="story_cards_order_title">Card types &amp; order</string>
     <string name="story_viewer_settings_title">Story viewer</string>
     <string name="story_viewer_auto_advance">Auto-advance</string>

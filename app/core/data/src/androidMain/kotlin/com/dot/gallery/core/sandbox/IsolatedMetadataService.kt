@@ -410,6 +410,16 @@ class IsolatedMetadataService : Service() {
                         ?.let { rawDate ->
                             parseCaptureTimestamp(rawDate)?.let {
                                 putLong(KEY_CAPTURE_TIMESTAMP_MILLIS, it)
+                                putString(KEY_DATETIME_ORIGINAL, rawDate.trim())
+                            }
+                        }
+                    retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_LOCATION)
+                        ?.let { rawLoc ->
+                            parseIso6709Location(rawLoc)?.let { (lat, lon) ->
+                                if (!isRedactedCoordinate(lat, lon)) {
+                                    putDouble(KEY_GPS_LAT, lat)
+                                    putDouble(KEY_GPS_LON, lon)
+                                }
                             }
                         }
 
@@ -425,41 +435,60 @@ class IsolatedMetadataService : Service() {
                 }
             }?.let(result::putAll)
 
-            // ── 2) metadata-extractor fallback for dimensions and capture time ──
-            // Recovers width/height from the QuickTime/MP4 video track when the
-            // retriever failed or omitted them. Rewind the shared descriptor first.
-            if (!result.containsKey(KEY_VIDEO_WIDTH) || !result.containsKey(KEY_VIDEO_HEIGHT) ||
-                !result.containsKey(KEY_CAPTURE_TIMESTAMP_MILLIS)
-            ) {
-                runCatching {
-                    Os.lseek(fd.fileDescriptor, 0, OsConstants.SEEK_SET)
-                    FileInputStream(fd.fileDescriptor).use { stream ->
-                        val meta = ImageMetadataReader.readMetadata(stream)
-                        meta.getFirstDirectoryOfType(QuickTimeVideoDirectory::class.java)?.let { dir ->
-                            if (!result.containsKey(KEY_VIDEO_WIDTH))
-                                dir.getInteger(QuickTimeVideoDirectory.TAG_WIDTH)
-                                    ?.takeIf { it > 0 }?.let { result.putInt(KEY_VIDEO_WIDTH, it) }
-                            if (!result.containsKey(KEY_VIDEO_HEIGHT))
-                                dir.getInteger(QuickTimeVideoDirectory.TAG_HEIGHT)
-                                    ?.takeIf { it > 0 }?.let { result.putInt(KEY_VIDEO_HEIGHT, it) }
-                        }
-                        meta.getFirstDirectoryOfType(Mp4VideoDirectory::class.java)?.let { dir ->
-                            if (!result.containsKey(KEY_VIDEO_WIDTH))
-                                dir.getInteger(Mp4VideoDirectory.TAG_WIDTH)
-                                    ?.takeIf { it > 0 }?.let { result.putInt(KEY_VIDEO_WIDTH, it) }
-                            if (!result.containsKey(KEY_VIDEO_HEIGHT))
-                                dir.getInteger(Mp4VideoDirectory.TAG_HEIGHT)
-                                    ?.takeIf { it > 0 }?.let { result.putInt(KEY_VIDEO_HEIGHT, it) }
-                        }
-                        if (!result.containsKey(KEY_CAPTURE_TIMESTAMP_MILLIS)) {
-                            meta.directories.asSequence()
-                                .flatMap { it.tags.asSequence() }
-                                .filter {
-                                    it.tagName.contains("creation", ignoreCase = true) ||
-                                        it.tagName.contains("date/time original", ignoreCase = true)
+            // ── 2) metadata-extractor pass for dimensions, capture time, and camera make/model ──
+            // Rewind the shared descriptor first.
+            runCatching {
+                Os.lseek(fd.fileDescriptor, 0, OsConstants.SEEK_SET)
+                FileInputStream(fd.fileDescriptor).use { stream ->
+                    val meta = ImageMetadataReader.readMetadata(stream)
+                    meta.getFirstDirectoryOfType(QuickTimeVideoDirectory::class.java)?.let { dir ->
+                        if (!result.containsKey(KEY_VIDEO_WIDTH))
+                            dir.getInteger(QuickTimeVideoDirectory.TAG_WIDTH)
+                                ?.takeIf { it > 0 }?.let { result.putInt(KEY_VIDEO_WIDTH, it) }
+                        if (!result.containsKey(KEY_VIDEO_HEIGHT))
+                            dir.getInteger(QuickTimeVideoDirectory.TAG_HEIGHT)
+                                ?.takeIf { it > 0 }?.let { result.putInt(KEY_VIDEO_HEIGHT, it) }
+                    }
+                    meta.getFirstDirectoryOfType(Mp4VideoDirectory::class.java)?.let { dir ->
+                        if (!result.containsKey(KEY_VIDEO_WIDTH))
+                            dir.getInteger(Mp4VideoDirectory.TAG_WIDTH)
+                                ?.takeIf { it > 0 }?.let { result.putInt(KEY_VIDEO_WIDTH, it) }
+                        if (!result.containsKey(KEY_VIDEO_HEIGHT))
+                            dir.getInteger(Mp4VideoDirectory.TAG_HEIGHT)
+                                ?.takeIf { it > 0 }?.let { result.putInt(KEY_VIDEO_HEIGHT, it) }
+                    }
+                    for (dir in meta.directories) {
+                        for (tag in dir.tags) {
+                            val name = tag.tagName.lowercase()
+                            val value = tag.description?.trim()?.takeIf { it.isNotBlank() } ?: continue
+                            if (!result.containsKey(KEY_MANUFACTURER) && (
+                                    name == "make" ||
+                                    name.contains("manufacturer") ||
+                                    name == "android manufacturer"
+                                )
+                            ) {
+                                result.putString(KEY_MANUFACTURER, value)
+                            }
+                            if (!result.containsKey(KEY_MODEL) && (
+                                    name == "model" ||
+                                    name == "android model" ||
+                                    name.endsWith(".model")
+                                )
+                            ) {
+                                result.putString(KEY_MODEL, value)
+                            }
+                            if (!result.containsKey(KEY_CAPTURE_TIMESTAMP_MILLIS) && (
+                                    name.contains("creation") ||
+                                    name.contains("date/time original")
+                                )
+                            ) {
+                                parseCaptureTimestamp(value)?.let {
+                                    result.putLong(KEY_CAPTURE_TIMESTAMP_MILLIS, it)
+                                    if (!result.containsKey(KEY_DATETIME_ORIGINAL)) {
+                                        result.putString(KEY_DATETIME_ORIGINAL, value)
+                                    }
                                 }
-                                .firstNotNullOfOrNull { parseCaptureTimestamp(it.description) }
-                                ?.let { result.putLong(KEY_CAPTURE_TIMESTAMP_MILLIS, it) }
+                            }
                         }
                     }
                 }
@@ -467,6 +496,14 @@ class IsolatedMetadataService : Service() {
 
             result
         }
+    }
+
+    private fun parseIso6709Location(raw: String): Pair<Double, Double>? {
+        val match = ISO_6709_REGEX.find(raw.trim()) ?: return null
+        val lat = match.groupValues[1].toDoubleOrNull() ?: return null
+        val lon = match.groupValues[2].toDoubleOrNull() ?: return null
+        if (!lat.isFinite() || !lon.isFinite() || lat !in -90.0..90.0 || lon !in -180.0..180.0) return null
+        return lat to lon
     }
 
     // ── Raw metadata for the "View all metadata" screen ───────────────────
@@ -691,5 +728,6 @@ class IsolatedMetadataService : Service() {
             "com.google.android.apps.camera.gallery.specialtype.SpecialType-PHOTOSPHERE"
         )
         val LONG_EXPOSURE_KEYS = arrayOf("BurstID", "CameraBurstID")
+        private val ISO_6709_REGEX = Regex("""([+-]\d+(?:\.\d+)?)([+-]\d+(?:\.\d+)?)""")
     }
 }

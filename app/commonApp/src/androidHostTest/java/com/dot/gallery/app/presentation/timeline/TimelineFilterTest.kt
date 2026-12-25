@@ -17,8 +17,11 @@ import com.dot.gallery.feature.timeline.filterWithAvailableAlbums
 import com.dot.gallery.domain.settings.SettingsKeys
 import com.dot.gallery.feature.timeline.sortToCommit
 import com.dot.gallery.feature.timeline.timelineControlsActive
+import com.dot.gallery.data.entity.MediaMetadata
+import com.dot.gallery.domain.model.MediaSourceFilter
 import com.dot.gallery.domain.model.MediaTypeFilter
 import com.dot.gallery.domain.model.TimelineFilter
+import com.dot.gallery.feature.timeline.isCameraCaptured
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -157,6 +160,87 @@ class TimelineFilterTest {
         assertTrue(timelineControlsActive(remembered, DefaultTimelineSort))
         val pruned = filterWithAvailableAlbums(remembered, availableAlbumIds = setOf(1L))
         assertFalse(timelineControlsActive(pruned, DefaultTimelineSort))
+    }
+
+    @Test
+    fun sourceFilterSurvivesSaveRestoreAndPreference() {
+        val filter = TimelineFilter(sourceFilter = MediaSourceFilter.CAMERA)
+        assertTrue(filter.isActive)
+        assertEquals(filter, decodeTimelineFilter(encodeTimelineFilter(filter)))
+        assertEquals(filter, SettingsKeys.savedTimelineFilter.decode(SettingsKeys.savedTimelineFilter.encode(filter)))
+    }
+
+    @Test
+    fun cameraClassifierDetectsCameraPhotosEditedPhotosAndVideosWhileExcludingWeb() {
+        val cameraMeta = MediaMetadata(
+            mediaId = 1L,
+            imageDescription = null,
+            dateTimeOriginal = "2026:12:25 12:00:00",
+            manufacturerName = "vivo",
+            modelName = "V2419A",
+            aperture = "f/1.57",
+            exposureTime = "1/100 sec",
+            iso = "100",
+            gpsLatitude = null,
+            gpsLongitude = null,
+            gpsLocationName = null,
+            gpsLocationNameCountry = null,
+            gpsLocationNameCity = null,
+            imageWidth = 4096,
+            imageHeight = 3072,
+            imageResolutionX = null,
+            imageResolutionY = null,
+            resolutionUnit = null,
+            durationMs = null,
+            videoWidth = null,
+            videoHeight = null,
+            frameRate = null,
+            bitRate = null,
+            isNightMode = false,
+            isPanorama = false,
+            isPhotosphere = false,
+            isLongExposure = false,
+            isMotionPhoto = false,
+        )
+        // Edited photo exported elsewhere with preserved EXIF -> CAMERA
+        assertTrue(
+            isCameraCaptured(
+                isVideo = false,
+                relativePath = "Pictures/Edited",
+                path = "/storage/emulated/0/Pictures/Edited/IMG_20261225_edit.jpg",
+                label = "IMG_20261225_edit.jpg",
+                metadata = cameraMeta,
+            )
+        )
+        // Camera video without manufacturer/model yet (already indexed) -> CAMERA
+        assertTrue(
+            isCameraCaptured(
+                isVideo = true,
+                relativePath = "DCIM/Camera",
+                path = "/storage/emulated/0/DCIM/Camera/VID_20261225_120000.mp4",
+                label = "VID_20261225_120000.mp4",
+                metadata = null,
+            )
+        )
+        // Screenshot & WeChat download -> WEB (not camera)
+        assertFalse(
+            isCameraCaptured(
+                isVideo = false,
+                relativePath = "DCIM/Screenshots",
+                path = "/storage/emulated/0/DCIM/Screenshots/Screenshot_20261225.png",
+                label = "Screenshot_20261225.png",
+                metadata = null,
+            )
+        )
+        assertFalse(
+            isCameraCaptured(
+                isVideo = true,
+                relativePath = "Pictures/WeiXin",
+                path = "/storage/emulated/0/Pictures/WeiXin/mmexport1735000000.mp4",
+                label = "mmexport1735000000.mp4",
+                metadata = null,
+            )
+        )
     }
 
     private fun filter(

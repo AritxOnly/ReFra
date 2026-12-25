@@ -409,6 +409,14 @@
     <string name="story_cards_settings_title">故事卡片</string>
     <string name="story_cards_enabled">显示故事卡片</string>
     <string name="story_cards_enabled_summary">在时间轴上方显示故事卡片</string>
+    <string name="story_cards_albums_title">精选相册范围</string>
+    <string name="story_cards_albums_all">全部相册</string>
+    <string name="story_cards_albums_selected_summary">已选 %1$d 个相册</string>
+    <string name="story_cards_albums_sheet_title">选择参与精选的相册</string>
+    <string name="story_cards_albums_sheet_subtitle">仅从所选相册生成时间轴顶部故事；未选择时默认包含全部相册。</string>
+    <string name="story_cards_albums_clear">全部相册</string>
+    <string name="story_cards_albums_done">完成</string>
+    <string name="story_cards_albums_empty">暂无可选相册</string>
     <string name="story_cards_order_title">卡片类型 &amp; 顺序</string>
     <string name="story_viewer_settings_title">故事浏览器</string>
     <string name="story_viewer_auto_advance">自动切换</string>

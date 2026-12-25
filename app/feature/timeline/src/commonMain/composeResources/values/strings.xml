@@ -20,6 +20,9 @@
     <string name="filter_all">All</string>
     <string name="photos">Photos</string>
     <string name="videos">Videos</string>
+    <string name="filter_capture_source">Capture source</string>
+    <string name="filter_camera">Camera</string>
+    <string name="filter_web">Web</string>
     <string name="filter_status">Status</string>
     <string name="favorites">Favorites</string>
     <string name="filter_time">Time</string>

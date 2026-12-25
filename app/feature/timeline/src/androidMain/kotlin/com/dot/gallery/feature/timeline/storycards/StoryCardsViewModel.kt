@@ -125,6 +125,20 @@ class StoryCardsViewModel @Inject constructor(
         .afterFirstContent()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    private fun resolveAllowedStoryAlbumIds(
+        includedAlbumIds: Set<Long>,
+        albums: List<Album>,
+    ): Set<Long> {
+        if (includedAlbumIds.isEmpty()) return emptySet()
+        val allowed = HashSet<Long>(includedAlbumIds)
+        for (album in albums) {
+            if (album.id in includedAlbumIds) {
+                allowed.addAll(album.sourceAlbumIds)
+            }
+        }
+        return allowed
+    }
+
     val storyCards: StateFlow<List<StoryCard>?> = combine(
         configFlow,
         timelineMediaState,
@@ -133,9 +147,32 @@ class StoryCardsViewModel @Inject constructor(
         metadataFlow,
     ) { config, mediaState, albums, favorites, metadata ->
         if (mediaState.isLoading) return@combine null
-        if (albums.isLoading && StoryCardType.ALBUMS in config.activeTypes) return@combine null
-        val media = mediaState.media
-        if (!config.enabled || media.isEmpty()) return@combine emptyList()
+        val needsAlbums = StoryCardType.ALBUMS in config.activeTypes || config.includedAlbumIds.isNotEmpty()
+        if (albums.isLoading && needsAlbums) return@combine null
+        val allMedia = mediaState.media
+        if (!config.enabled || allMedia.isEmpty()) return@combine emptyList()
+
+        val allowedSourceIds = resolveAllowedStoryAlbumIds(config.includedAlbumIds, albums.albums)
+        val media = if (allowedSourceIds.isEmpty()) {
+            allMedia
+        } else {
+            allMedia.filter { it.albumID in allowedSourceIds }
+        }
+        if (media.isEmpty()) return@combine emptyList()
+
+        val eligibleAlbums = if (config.includedAlbumIds.isEmpty()) {
+            albums.albums
+        } else {
+            albums.albums.filter { album ->
+                album.id in config.includedAlbumIds ||
+                    album.sourceAlbumIds.any { it in allowedSourceIds }
+            }
+        }
+        val eligibleFavorites = if (allowedSourceIds.isEmpty()) {
+            favorites
+        } else {
+            favorites.filter { it.albumID in allowedSourceIds }
+        }
 
         val cards = mutableListOf<StoryCard>()
         for (type in config.activeTypes) {
@@ -144,11 +181,17 @@ class StoryCardsViewModel @Inject constructor(
                     cards.addAll(buildMemoryCards(media))
                 }
                 StoryCardType.ALBUMS -> {
-                    cards.addAll(buildAlbumCards(media, albums.albums))
+                    cards.addAll(
+                        buildAlbumCards(
+                            media = media,
+                            albums = eligibleAlbums,
+                            explicitSelection = config.includedAlbumIds.isNotEmpty(),
+                        )
+                    )
                 }
                 StoryCardType.FAVORITES -> {
-                    if (favorites.isNotEmpty()) {
-                        cards.add(buildFavoritesCard(favorites))
+                    if (eligibleFavorites.isNotEmpty()) {
+                        cards.add(buildFavoritesCard(eligibleFavorites))
                     }
                 }
                 StoryCardType.LOCATIONS -> {
@@ -235,10 +278,17 @@ class StoryCardsViewModel @Inject constructor(
     val categoryCards: StateFlow<List<StoryCard>> = combine(
         configFlow,
         topCategories,
-        timelineMedia
-    ) { config, categories, media ->
+        timelineMedia,
+        albumsState,
+    ) { config, categories, allMedia, albums ->
         if (!config.enabled || StoryCardType.CATEGORIES in config.disabledTypes) {
             return@combine emptyList()
+        }
+        val allowedSourceIds = resolveAllowedStoryAlbumIds(config.includedAlbumIds, albums.albums)
+        val media = if (allowedSourceIds.isEmpty()) {
+            allMedia
+        } else {
+            allMedia.filter { it.albumID in allowedSourceIds }
         }
         val mediaMap = media.associateBy { it.id }
         categories.mapNotNull { cat ->
@@ -362,21 +412,24 @@ class StoryCardsViewModel @Inject constructor(
 
     private suspend fun buildAlbumCards(
         media: List<UriMedia>,
-        albums: List<com.dot.gallery.domain.model.Album>
+        albums: List<com.dot.gallery.domain.model.Album>,
+        explicitSelection: Boolean = false,
     ): List<StoryCard> {
-        // Pick recent/pinned albums with content, limit to 5
-        val highlighted = albums
+        val sortedAlbums = albums
             .filter { it.count > 0 && !it.isLocked }
             .sortedWith(
                 compareByDescending<com.dot.gallery.domain.model.Album> { it.isPinned }
                     .thenByDescending { it.timestamp }
             )
-            .take(5)
+        val highlighted = if (explicitSelection) sortedAlbums else sortedAlbums.take(5)
 
         val mediaByAlbum = media.groupBy { it.albumID }
 
         return highlighted.mapNotNull { album ->
-            val albumMedia = mediaByAlbum[album.id] ?: return@mapNotNull null
+            val albumMedia = album.sourceAlbumIds.flatMap { sourceId ->
+                mediaByAlbum[sourceId].orEmpty()
+            }.distinctBy { it.id }
+            if (albumMedia.isEmpty()) return@mapNotNull null
             val sorted = albumMedia.sortedByDescending { it.definedTimestamp }
             val storyMedia = sorted.take(MAX_STORY_ITEMS)
             StoryCard(

@@ -4,10 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import com.dot.gallery.core.ui.util.rememberedDerivedState
+import com.dot.gallery.data.entity.MediaMetadata
 import com.dot.gallery.domain.date.epochSecToLocalDate
 import com.dot.gallery.domain.model.Album
+import com.dot.gallery.domain.model.MediaSourceFilter
 import com.dot.gallery.domain.model.MediaState
 import com.dot.gallery.domain.model.MediaTypeFilter
 import com.dot.gallery.domain.model.TimelineFilter
@@ -18,6 +19,112 @@ import com.dot.gallery.domain.util.isFavorite
 import com.dot.gallery.domain.util.isImage
 import com.dot.gallery.domain.util.isVideo
 import com.dot.gallery.domain.util.mapMediaToItem
+
+private val NON_CAMERA_PATH_SEGMENTS = setOf(
+    "screenshots", "screenshot", "screenrecorder", "screen_recorder", "screenrecord",
+    "screencapture", "screen_capture", "screenrecords",
+    "weixin", "wechat", "micromsg", "qq", "qq_images", "qq_favorite", "qqfile_recv", "tim",
+    "download", "downloads", "telegram", "whatsapp", "weibo", "rednote", "xhs", "xiaohongshu",
+    "bilibili", "douyin", "tiktok", "kuaishou", "instagram", "twitter", "x", "facebook",
+    "browser", "quark", "ucdownloads", "coolapk", "zhihu", "tieba", "reddit", "pinterest",
+    "line", "discord", "messenger", "snapchat", "saved",
+)
+
+private val CAMERA_FOLDER_PREFIXES = listOf(
+    "dcim/camera",
+    "dcim/100andro",
+    "dcim/100media",
+    "dcim/opencamera",
+    "dcim/gcam",
+    "dcim/proshot",
+    "dcim/dji",
+    "dcim/gopro",
+    "dcim/insta360",
+    "dcim/motion",
+    "dcim/edited",
+    "dcim/restored",
+    "dcim/vivo",
+    "movies/camera",
+)
+
+private val CAMERA_FILENAME_REGEX = Regex(
+    """^(img|vid|mvimg|pxl|dsc|mov|cimg|dji|gopr|gx\d|v_\d{6}|p_\d{6}|img\d{8}|vid\d{8}|vivo_|\d{8}_\d{6})""",
+    RegexOption.IGNORE_CASE,
+)
+
+/**
+ * Classifies whether a photo or video originated from a camera (including edited camera exports)
+ * using embedded [MediaMetadata] first, with safe fallbacks for camera videos and EXIF-stripped
+ * edited camera outputs while keeping screenshots, screen recordings, and social/web downloads
+ * in [MediaSourceFilter.WEB].
+ */
+fun isCameraCaptured(
+    isVideo: Boolean,
+    relativePath: String,
+    path: String,
+    label: String,
+    metadata: MediaMetadata?,
+): Boolean {
+    val normRel = relativePath.replace('\\', '/').trim('/').lowercase()
+    val normPath = path.replace('\\', '/').lowercase()
+    val segments = (normRel.split('/') + normPath.split('/')).filter { it.isNotEmpty() }.toSet()
+    val inNonCameraFolder = segments.any { it in NON_CAMERA_PATH_SEGMENTS }
+
+    // 1. Authoritative camera EXIF / capture metadata (covers original & edited photos and tagged videos)
+    if (metadata != null) {
+        val hasCameraHardwareMetadata =
+            !metadata.manufacturerName.isNullOrBlank() ||
+                !metadata.modelName.isNullOrBlank() ||
+                !metadata.lensModel.isNullOrBlank() ||
+                !metadata.aperture.isNullOrBlank() ||
+                !metadata.exposureTime.isNullOrBlank() ||
+                !metadata.iso.isNullOrBlank() ||
+                ((metadata.focalLength ?: 0.0) > 0.0) ||
+                metadata.isMotionPhoto ||
+                metadata.isNightMode ||
+                metadata.isPanorama ||
+                metadata.isPhotosphere ||
+                metadata.isLongExposure
+        if (hasCameraHardwareMetadata) return true
+
+        // Videos with embedded original capture date or GPS coordinates outside non-camera folders
+        if (isVideo && !inNonCameraFolder && (
+                !metadata.dateTimeOriginal.isNullOrBlank() ||
+                    (metadata.gpsLatitude != null && metadata.gpsLongitude != null)
+                )
+        ) {
+            return true
+        }
+    }
+
+    if (inNonCameraFolder) return false
+
+    // 2. Camera capture & editor directories (handles existing un-reindexed camera videos and
+    //    edited photos/videos whose editor stripped EXIF tags).
+    val inCameraFolder = CAMERA_FOLDER_PREFIXES.any { prefix ->
+        normRel == prefix || normRel.startsWith("$prefix/") || normPath.contains("/$prefix/")
+    }
+    if (inCameraFolder) return true
+
+    // 3. Camera-named videos/edited exports under DCIM/ or editor export folders
+    val fileName = label.substringAfterLast('/').lowercase()
+    val hasCameraStem = CAMERA_FILENAME_REGEX.containsMatchIn(fileName)
+    val inDcim = normRel == "dcim" || normRel.startsWith("dcim/") || normPath.contains("/dcim/")
+    if (hasCameraStem && (inDcim || isVideo || metadata == null || fileName.contains("edit"))) {
+        return true
+    }
+
+    return false
+}
+
+fun isCameraCapturedMedia(media: UriMedia, metadata: MediaMetadata?): Boolean =
+    isCameraCaptured(
+        isVideo = media.isVideo,
+        relativePath = media.relativePath,
+        path = media.path,
+        label = media.label,
+        metadata = metadata,
+    )
 
 fun resolveTimelineAlbumSourceIds(
     selectedAlbumIds: Set<Long>,
@@ -35,18 +142,24 @@ fun <T> filterTimelineItems(
     isFavorite: (T) -> Boolean,
     timestampSeconds: (T) -> Long,
     albumId: (T) -> Long,
+    isCamera: (T) -> Boolean = { false },
 ): List<T> = items.filter { item ->
     val typeMatch = when (filter.mediaType) {
         MediaTypeFilter.ALL -> true
         MediaTypeFilter.PHOTOS -> isImage(item)
         MediaTypeFilter.VIDEOS -> isVideo(item)
     }
+    val sourceMatch = when (filter.sourceFilter) {
+        MediaSourceFilter.ALL -> true
+        MediaSourceFilter.CAMERA -> isCamera(item)
+        MediaSourceFilter.WEB -> !isCamera(item)
+    }
     val favoriteMatch = !filter.favoritesOnly || isFavorite(item)
     val yearMatch = filter.selectedYears.isEmpty() ||
         timestampSeconds(item).epochSecToLocalDate().year in filter.selectedYears
     val albumMatch = filter.selectedAlbumIds.isEmpty() ||
         selectedAlbumSourceIds.isEmpty() || albumId(item) in selectedAlbumSourceIds
-    typeMatch && favoriteMatch && yearMatch && albumMatch
+    typeMatch && sourceMatch && favoriteMatch && yearMatch && albumMatch
 }
 
 fun List<Album>.filterableOnTimeline(): List<Album> = filterNot { album ->
@@ -81,6 +194,7 @@ fun rememberFilteredTimelineState(
     groupSimilarMedia: Boolean,
     enabledGroupTypes: Set<MediaGroupType>,
     albumId: Long = -1L,
+    metadataMap: Map<Long, MediaMetadata> = emptyMap(),
 ): State<MediaState<UriMedia>> = produceState(
     initialValue = if (timelineFilter.isActive) {
         MediaState(
@@ -97,6 +211,7 @@ fun rememberFilteredTimelineState(
     groupSimilarMedia,
     enabledGroupTypes,
     albumId,
+    metadataMap,
 ) {
     val source = mediaState.value
     if (!timelineFilter.isActive) {
@@ -116,6 +231,7 @@ fun rememberFilteredTimelineState(
         isFavorite = { it.isFavorite },
         timestampSeconds = { it.timestampFor(source.dateSource) },
         albumId = { it.albumID },
+        isCamera = { media -> isCameraCapturedMedia(media, metadataMap[media.id]) },
     )
     val filteredIds = filtered.mapTo(HashSet(filtered.size)) { it.id }
     value = mapMediaToItem(
