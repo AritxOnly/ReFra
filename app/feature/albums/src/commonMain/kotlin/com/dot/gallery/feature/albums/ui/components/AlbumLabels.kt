@@ -74,7 +74,7 @@ fun albumCoverLabelMetrics(coverWidth: Dp): AlbumCoverLabelMetrics {
 internal fun albumCornerRadius(interactionSource: InteractionSource): Dp {
     val pressed by interactionSource.collectIsPressedAsState()
     val radius by animateDpAsState(
-        targetValue = if (pressed) 32.dp else 16.dp,
+        targetValue = if (pressed) 28.dp else 20.dp,
         label = "cornerRadius",
     )
     return radius
@@ -177,12 +177,15 @@ fun AlbumBelowLabel(
     Column(
         modifier = Modifier
             .padding(horizontal = metrics.horizontalPadding)
-            .padding(top = 12.dp, bottom = 16.dp),
+            .padding(top = 8.dp, bottom = 14.dp),
     ) {
         AlbumNameRow(
             name = name,
             count = count,
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = metrics.nameSize),
+            style = MaterialTheme.typography.titleSmall.copy(
+                fontSize = metrics.nameSize,
+                fontWeight = FontWeight.SemiBold,
+            ),
             color = MaterialTheme.colorScheme.onSurface,
         )
         if (sizeBytes > 0) {
@@ -190,6 +193,7 @@ fun AlbumBelowLabel(
                 text = formatSizeShort(sizeBytes),
                 modifier = Modifier.padding(top = 2.dp).testTag(AlbumLabelSizeTag),
                 style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

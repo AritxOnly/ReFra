@@ -94,6 +94,8 @@ import com.dot.gallery.core.ui.settings.rememberPreference
 import com.dot.gallery.core.work.taggedTasksFlow
 import com.dot.gallery.core.work.workScheduler
 import com.dot.gallery.domain.settings.SettingsKeys
+import androidx.compose.ui.res.stringResource as androidStringResource
+import com.dot.gallery.R
 import com.dot.gallery.generated.resources.Res
 import com.dot.gallery.generated.resources.cloud_backup_uploading_short
 import com.dot.gallery.generated.resources.cloud_backup_verifying_count
@@ -251,6 +253,7 @@ internal fun MainScreenTopBarContent(
     GalleryHomeTopBar(
         onBrandClick = onBrandClick,
         brandDescription = stringResource(Res.string.settings_title),
+        brandTitle = androidStringResource(R.string.app_name_gallery),
         statusBarInsets = if (LocalGalleryPaneChrome.current) WindowInsets(0, 0, 0, 0)
             else statusBarInsets,
         menu = menu,

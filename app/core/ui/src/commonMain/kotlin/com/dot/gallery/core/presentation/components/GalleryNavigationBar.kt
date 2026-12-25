@@ -30,18 +30,22 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.dot.gallery.core.presentation.util.LocalHazeState
@@ -76,14 +80,14 @@ internal val GalleryIndicatorSpring = spring<Float>(
 @Composable
 fun galleryFloatingSurface(shape: Shape = CircleShape): Modifier {
     val allowBlur by rememberPreference(SettingsKeys.allowBlur.withDefault(supportsBlur))
-    // A translucent base under the blur (the reference uses an 80% surface plus blur) keeps the
-    // controls visible even where the blur has no content behind it to sample.
+    // High-contrast Monet frosted surface aligned with Material 3 Expressive floating toolbars.
     val backgroundModifier = if (allowBlur) {
-        Modifier.background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.6f))
+        Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.88f))
     } else {
-        Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
+        Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
     }
     return Modifier
+        .shadow(elevation = 4.dp, shape = shape, clip = false)
         .clip(shape)
         .then(backgroundModifier)
         .hazeEffectScaled(
@@ -93,8 +97,8 @@ fun galleryFloatingSurface(shape: Shape = CircleShape): Modifier {
 }
 
 /**
- * Floating destination group with a separate, thumb-reachable search action.
- * Its bounded width keeps the dock compact on both phones and large previews.
+ * Google Photos & Material 3 Expressive floating toolbar dock with labeled capsule tabs and a
+ * detached vibrant circular search button.
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -115,8 +119,8 @@ fun GalleryNavigationBarContent(
         if (selectedIndex >= 0) 1f else 0f,
         label = "dockIndicatorAlpha",
     )
-    val indicatorColor = MaterialTheme.colorScheme.surfaceContainerHighest
-    val itemPadding = 12.dp
+    val indicatorColor = MaterialTheme.colorScheme.secondaryContainer
+    val itemPadding = 8.dp
     Box(
         modifier = modifier
             .padding(horizontal = Spacing.ScreenHorizontal, vertical = Spacing.Medium),
@@ -127,7 +131,7 @@ fun GalleryNavigationBarContent(
                 .widthIn(max = GalleryChrome.DockMaxWidth)
                 .fillMaxWidth()
                 .testTag(GalleryNavigationDockTag),
-            horizontalArrangement = Arrangement.spacedBy(GalleryChrome.DockGap),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
@@ -139,17 +143,18 @@ fun GalleryNavigationBarContent(
                         if (navigationItems.isEmpty() || indicatorAlpha <= 0f) return@drawBehind
                         val pad = itemPadding.toPx()
                         val itemWidth = (size.width - pad * 2) / navigationItems.size
-                        // Stretch along the travel direction while the indicator is still moving.
+                        // Expressive pill stretches smoothly along travel direction while switching.
                         val travel = abs(position - target).coerceAtMost(1f)
-                        val width = GalleryChrome.DockIndicatorWidth.toPx() + 20.dp.toPx() * travel
-                        val height = GalleryChrome.DockIndicatorHeight.toPx()
+                        val width = (itemWidth - 4.dp.toPx()).coerceAtLeast(GalleryChrome.DockIndicatorWidth.toPx()) +
+                            12.dp.toPx() * travel
+                        val height = size.height - 16.dp.toPx()
                         val centre = pad + (position + 0.5f) * itemWidth
                         val x = if (layoutDirection == LayoutDirection.Rtl) size.width - centre else centre
                         drawRoundRect(
                             color = indicatorColor,
                             topLeft = Offset(x - width / 2, (size.height - height) / 2),
                             size = Size(width, height),
-                            cornerRadius = CornerRadius(GalleryChrome.IndicatorCornerRadius.toPx()),
+                            cornerRadius = CornerRadius(height / 2f),
                             alpha = indicatorAlpha,
                         )
                     }
@@ -175,14 +180,16 @@ fun GalleryNavigationBarContent(
                     modifier = Modifier
                         .then(searchBoundsModifier)
                         .size(ComponentSize.NavigationBarHeight)
-                        .then(surfaceModifier)
+                        .shadow(elevation = 4.dp, shape = CircleShape, clip = false)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer)
                         .testTag(GalleryNavigationSearchTag),
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Search,
                         contentDescription = stringResource(Res.string.search_media),
                         modifier = Modifier.size(24.dp),
-                        tint = MaterialTheme.colorScheme.onSurface,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
             }
@@ -196,11 +203,12 @@ fun RowScope.GalleryNavBarItem(
     isSelected: Boolean,
     onClick: (route: String) -> Unit,
 ) {
-    val selectedIconColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-        label = "selectedIconColor"
+    val contentColor by animateColorAsState(
+        targetValue = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
+        else MaterialTheme.colorScheme.onSurfaceVariant,
+        label = "selectedNavItemColor"
     )
-    Box(
+    Row(
         modifier = Modifier
             .height(ComponentSize.NavigationBarHeight)
             .weight(1f)
@@ -209,14 +217,24 @@ fun RowScope.GalleryNavBarItem(
                 selected = isSelected,
                 role = Role.Tab,
                 onClick = { onClick(navItem.route) },
-            ),
-        contentAlignment = Alignment.Center,
+            )
+            .padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     ) {
         Icon(
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(22.dp),
             imageVector = navItem.icon,
             contentDescription = navItem.name,
-            tint = selectedIconColor,
+            tint = contentColor,
+        )
+        Text(
+            text = navItem.name,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+            color = contentColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

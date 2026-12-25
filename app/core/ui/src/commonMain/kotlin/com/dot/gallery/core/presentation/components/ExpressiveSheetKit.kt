@@ -98,9 +98,9 @@ fun sheetRowPosition(index: Int, count: Int): Position = when {
 
 fun sheetGroupedShape(position: Position): Shape = when (position) {
     Position.Alone -> RoundedCornerShape(24.dp)
-    Position.Top -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
-    Position.Middle -> RoundedCornerShape(8.dp)
-    Position.Bottom -> RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
+    Position.Top -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 4.dp, bottomEnd = 4.dp)
+    Position.Middle -> RoundedCornerShape(4.dp)
+    Position.Bottom -> RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
 }
 
 /**

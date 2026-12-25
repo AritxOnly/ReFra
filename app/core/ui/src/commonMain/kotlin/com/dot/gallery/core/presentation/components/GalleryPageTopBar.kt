@@ -44,8 +44,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dot.gallery.core.ui.generated.resources.Res
 import com.dot.gallery.core.presentation.util.hazeEffectScaled
 import com.dot.gallery.core.presentation.util.rememberTopBarBlurStyle
@@ -84,6 +86,8 @@ fun GalleryPageTopBar(
      * what sits behind the blurred bar, like the map, whose style can be darker than the theme.
      */
     titleColor: Color = Color.Unspecified,
+    /** Background colour at rest before content scrolls underneath. */
+    containerColor: Color = MaterialTheme.colorScheme.surface,
     /** Blur of the scrolled bar; null uses [rememberTopBarBlurStyle]. */
     blurStyle: HazeBlurStyle? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
@@ -94,10 +98,10 @@ fun GalleryPageTopBar(
         Modifier.hazeEffectScaled(
             state = hazeState,
             style = blurStyle ?: rememberTopBarBlurStyle(),
-            glassContainerColor = MaterialTheme.colorScheme.surface,
+            glassContainerColor = containerColor,
         )
     } else {
-        Modifier.background(MaterialTheme.colorScheme.surface)
+        Modifier.background(containerColor)
     }
     CompositionLocalProvider(LocalTopBarChromeColor provides chromeColor) {
         Row(
@@ -137,7 +141,10 @@ fun GalleryPageTopBar(
                         .alignByBaseline()
                         .semantics { heading() },
                     text = title,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = (-0.3).sp,
+                    ),
                     color = titleColor.takeOrElse { MaterialTheme.colorScheme.onSurface },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

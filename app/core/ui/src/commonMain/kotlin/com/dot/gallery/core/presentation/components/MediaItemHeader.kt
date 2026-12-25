@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dot.gallery.core.LocalMediaSelector
 import com.dot.gallery.core.ui.util.rememberedDerivedState
@@ -56,19 +57,23 @@ fun MediaItemHeader(
         modifier
             .padding(
                 horizontal = 16.dp,
-                vertical = 20.dp
+                vertical = 12.dp
             )
             .fillMaxWidth()
     }
     val bigModifier = remember(modifier, bigHeaderOnly) {
         modifier
             .padding(horizontal = 16.dp)
-            .padding(top = 80.dp, bottom = if (bigHeaderOnly) 16.dp else 0.dp)
+            .padding(top = 36.dp, bottom = if (bigHeaderOnly) 12.dp else 4.dp)
     }
-    val bigTextStyle = MaterialTheme.typography.headlineMedium.copy(
-        fontWeight = FontWeight.Bold
+    val bigTextStyle = MaterialTheme.typography.headlineSmall.copy(
+        fontWeight = FontWeight.Bold,
+        letterSpacing = (-0.4).sp,
     )
-    val smallTextStyle = MaterialTheme.typography.labelLarge
+    val smallTextStyle = MaterialTheme.typography.titleMedium.copy(
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = (-0.2).sp,
+    )
     val headerModifier by rememberedDerivedState(showAsBig) {
         if (showAsBig) bigModifier else smallModifier
     }

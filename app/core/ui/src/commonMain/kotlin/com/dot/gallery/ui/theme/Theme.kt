@@ -5,10 +5,10 @@
 
 package com.dot.gallery.ui.theme
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
@@ -25,7 +25,7 @@ fun isDarkTheme(): Boolean {
     return if (prefs.forceTheme) prefs.isDarkMode else systemDarkTheme
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun GalleryTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -72,12 +72,12 @@ fun GalleryTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
+        motionScheme = MotionScheme.expressive(),
         shapes = Shapes,
         typography = if (useSystemFont) SystemTypography else Typography
     ) {
         CompositionLocalProvider(
             LocalGalleryDarkTheme provides forcedDarkTheme,
-            LocalOverscrollFactory provides null,
             content = content
         )
     }

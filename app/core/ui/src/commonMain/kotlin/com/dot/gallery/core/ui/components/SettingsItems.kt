@@ -92,6 +92,7 @@ import com.dot.gallery.core.ui.util.maybeApply
 import com.dot.gallery.core.ui.util.rememberPlatformResourcePainter
 import com.dot.gallery.core.ui.util.rememberedDerivedState
 import com.dot.gallery.ui.core.icons.RegularExpression
+import com.dot.gallery.ui.theme.isDarkTheme
 import com.github.panpf.sketch.AsyncImage
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -112,7 +113,11 @@ fun RadioSettingsItem(
     enabled: Boolean = true,
     screenPosition: Position = Position.Alone,
     applyPaddings: Boolean = true,
-    backgroundColor: Color = MaterialTheme.colorScheme.surfaceContainer,
+    backgroundColor: Color = if (isDarkTheme()) {
+        MaterialTheme.colorScheme.surfaceContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerLowest
+    },
 ) {
     SettingsItem(
         item = SettingsEntity.Preference(
@@ -151,7 +156,11 @@ fun SettingsItem(
     tintIcon: Boolean = true,
     slimLayout: Boolean = false,
     applyPaddings: Boolean = true,
-    backgroundColor: Color = MaterialTheme.colorScheme.surfaceContainer,
+    backgroundColor: Color = if (isDarkTheme()) {
+        MaterialTheme.colorScheme.surfaceContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerLowest
+    },
     borderModifier: @Composable (Shape) -> Modifier = { Modifier },
     customIcon: (@Composable (icon: ImageVector?, iconUri: String?, iconRes: Int?) -> Unit)? = null,
     customTrailingContent: (@Composable () -> Unit)? = null,
@@ -285,11 +294,11 @@ fun SettingsItem(
         isPressed.value || isFocused.value || isDragged.value || isHovered.value || focusState.hasFocus
     }
     val fullCornerRadius by animateDpAsState(
-        targetValue = if (isInteracting) 48.dp else 24.dp,
+        targetValue = if (isInteracting) 18.dp else 24.dp,
         label = "fullCornerRadius"
     )
     val normalCornerRadius by animateDpAsState(
-        targetValue = if (isInteracting) 48.dp else 8.dp,
+        targetValue = if (isInteracting) 14.dp else 4.dp,
         label = "normalCornerRadius"
     )
 
@@ -707,11 +716,11 @@ fun AlbumPreferenceItem(
         isPressed.value || isFocused.value || isDragged.value || isHovered.value || focusState.hasFocus
     }
     val fullCornerRadius by animateDpAsState(
-        targetValue = if (isInteracting) 48.dp else 24.dp,
+        targetValue = if (isInteracting) 18.dp else 24.dp,
         label = "fullCornerRadius"
     )
     val normalCornerRadius by animateDpAsState(
-        targetValue = if (isInteracting) 48.dp else 8.dp,
+        targetValue = if (isInteracting) 14.dp else 4.dp,
         label = "normalCornerRadius"
     )
 

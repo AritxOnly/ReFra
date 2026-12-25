@@ -14,7 +14,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import com.dot.gallery.ui.theme.isDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -88,10 +90,23 @@ fun BaseSettingsScreen(
     // The page's only haze source: the top bar blurs it once rows scroll underneath.
     val hazeState = rememberHazeState()
     val scrolled by remember(listState) { derivedStateOf { listState.canScrollBackward } }
+    val canvasColor = if (isDarkTheme()) {
+        MaterialTheme.colorScheme.surface
+    } else {
+        MaterialTheme.colorScheme.surfaceContainer
+    }
     Scaffold(
         modifier = Modifier.semantics { paneTitle = title },
+        containerColor = canvasColor,
         topBar = {
-            GalleryPageTopBar(title = title, onBack = onBack, hazeState = hazeState, scrolled = scrolled, actions = actions)
+            GalleryPageTopBar(
+                title = title,
+                onBack = onBack,
+                hazeState = hazeState,
+                scrolled = scrolled,
+                containerColor = canvasColor,
+                actions = actions,
+            )
         }
     ) { padding ->
         LazyColumn(

@@ -26,6 +26,9 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.ui.platform.LocalView
@@ -487,6 +490,31 @@ fun AppBarContainer(
                                 onSearchClick = searchActionFor(barRoute) {
                                     openSearch(navController)
                                 },
+                            )
+                        }
+                        AnimatedVisibility(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .then(overlayIsolationModifier),
+                            visible = showMaterialNavbar,
+                            enter = fadeIn(),
+                            exit = fadeOut(),
+                        ) {
+                            val surfaceColor = MaterialTheme.colorScheme.surface
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(104.dp)
+                                    .background(
+                                        Brush.verticalGradient(
+                                            colors = listOf(
+                                                Color.Transparent,
+                                                surfaceColor.copy(alpha = 0.72f),
+                                                surfaceColor,
+                                            )
+                                        )
+                                    )
                             )
                         }
                         AnimatedVisibility(

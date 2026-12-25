@@ -15,7 +15,7 @@ data class ThemePreferences(
     val isDarkMode: Boolean = false,
     val amoledMode: Boolean = false,
     val themeColorSeed: String = THEME_SEED_SYSTEM,
-    val useSystemFont: Boolean = false,
+    val useSystemFont: Boolean = true,
 )
 
 val LocalThemePreferences = compositionLocalOf { ThemePreferences() }

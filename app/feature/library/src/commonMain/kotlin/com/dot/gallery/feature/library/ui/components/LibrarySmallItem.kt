@@ -35,11 +35,11 @@ fun LibrarySmallItem(
     subtitle: String? = null,
     icon: ImageVector?,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    containerColor: Color = contentColor.copy(alpha = 0.1f),
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     useIndicator: Boolean = false,
     indicatorCounter: Int = 0,
     contentDescription: String = title,
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = RoundedCornerShape(20.dp),
 ) {
     ListItem(
         colors = ListItemDefaults.colors(

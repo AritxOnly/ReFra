@@ -40,6 +40,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.derivedStateOf
@@ -101,6 +106,7 @@ fun GalleryHomeTopBar(
     brandDescription: String,
     menu: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    brandTitle: String? = null,
     actions: List<GalleryHomeAction> = emptyList(),
     filter: (@Composable () -> Unit)? = null,
     status: (@Composable () -> Unit)? = null,
@@ -108,7 +114,7 @@ fun GalleryHomeTopBar(
     revealState: GalleryHeaderRevealState? = null,
     statusBarInsets: WindowInsets = WindowInsets.statusBars,
 ) {
-    val controlColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val controlColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f)
     val revealing = revealState != null && revealState.enabled
     // Leading status and filter fade out over the first half of the reveal.
     val chromeAlpha = { if (revealing) (1f - revealState!!.fraction * 2f).coerceIn(0f, 1f) else 1f }
@@ -158,6 +164,39 @@ fun GalleryHomeTopBar(
             ) { currentStatus ->
                 if (currentStatus != null) {
                     currentStatus()
+                } else if (!brandTitle.isNullOrBlank()) {
+                    Surface(
+                        onClick = onBrandClick,
+                        shape = CircleShape,
+                        color = controlColor,
+                        modifier = Modifier.testTag(GalleryHomeBrandTag),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(start = 10.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(
+                                painter = painterResource(Res.drawable.refra_mark),
+                                contentDescription = brandDescription,
+                                modifier = Modifier.size(26.dp).graphicsLayer {
+                                    scaleX = 1.75f
+                                    scaleY = 1.75f
+                                },
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                            Text(
+                                text = brandTitle,
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontWeight = FontWeight.SemiBold,
+                                    letterSpacing = (-0.3).sp,
+                                ),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
                 } else {
                     IconButton(
                         onClick = onBrandClick,
@@ -170,12 +209,11 @@ fun GalleryHomeTopBar(
                         Icon(
                             painter = painterResource(Res.drawable.refra_mark),
                             contentDescription = brandDescription,
-                            // Reuse the launcher's padded monochrome mark at its original geometry.
                             modifier = Modifier.size(24.dp).graphicsLayer {
-                                scaleX = 2.35f
-                                scaleY = 2.35f
+                                scaleX = 1.75f
+                                scaleY = 1.75f
                             },
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = MaterialTheme.colorScheme.primary,
                         )
                     }
                 }
