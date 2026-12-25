@@ -1,18 +1,38 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-  <path
-      android:pathData="M42.2,35.9h23.5c4.1,0 7.5,3.3 7.5,7.5V67c0,4.1 -3.4,7.5 -7.5,7.5H42.2c-4.1,0 -7.5,-3.3 -7.5,-7.5V43.4C34.7,39.3 38.1,35.9 42.2,35.9z"
-      android:fillColor="#68A4F2"/>
-  <path
-      android:pathData="M66,74.5l-16.6,0c-3.6,0 -5.4,-4.4 -2.8,-6.9c4.6,-4.4 8.3,-8 13.3,-12.8c1.6,-1.5 4.1,-1.5 5.6,0c2.9,2.8 5.4,5.2 7.8,7.5l0,4.9C73.3,71.2 70,74.5 66,74.5z"
-      android:fillColor="#172339"/>
-  <path
-      android:pathData="M40.2,44.9c0,-2 1.6,-3.6 3.6,-3.6s3.6,1.6 3.6,3.6s-1.6,3.6 -3.6,3.6S40.2,46.9 40.2,44.9"
-      android:fillColor="#FFC005"/>
-  <path
-      android:pathData="M34.7,67.1c0,4.1 3.3,7.4 7.4,7.4H49h7.8l-8.3,-8.7l-5.7,-6c-1.4,-1.4 -3.7,-1.4 -5.1,0L34.7,63V67.1z"
-      android:fillColor="#2E3E5F"/>
+
+    <!-- Subtle sky luminosity gradient over #68A4F2 base -->
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="18"
+                android:startY="18"
+                android:endX="90"
+                android:endY="90"
+                android:type="linear">
+                <item android:color="#5E9CF0" android:offset="0.0"/>
+                <item android:color="#6FA9F5" android:offset="0.55"/>
+                <item android:color="#8ABBF8" android:offset="1.0"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Original warm golden sun -->
+    <path
+        android:fillColor="#FFC005"
+        android:pathData="M38.2,31.8 A6.2,6.2 0 1,1 38.199000000000005,31.8 Z"/>
+
+    <!-- Original deep-navy far mountain extending full-bleed to bottom & right -->
+    <path
+        android:fillColor="#172339"
+        android:pathData="M8.0,108.0 L62.0,51.6 C64.5,49.0 68.5,49.0 71.0,51.6 L108.0,88.6 L108.0,108.0 Z"/>
+
+    <!-- Original slate-blue near mountain extending full-bleed to bottom & left -->
+    <path
+        android:fillColor="#2E3E5F"
+        android:pathData="M0.0,108.0 L0.0,96.0 L33.5,60.8 C36.0,58.2 40.0,58.2 42.5,60.8 L89.5,108.0 Z"/>
 </vector>

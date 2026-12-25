@@ -31,7 +31,7 @@
          while a monochrome launcher alias is active. -->
     <style name="Theme.Gallery.Splash.Mono" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splashColorBackground</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground_monochrome</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_gallery_foreground_monochrome</item>
         <item name="android:windowSplashScreenBehavior">icon_preferred</item>
         <item name="postSplashScreenTheme">@style/Theme.Gallery</item>
     </style>
