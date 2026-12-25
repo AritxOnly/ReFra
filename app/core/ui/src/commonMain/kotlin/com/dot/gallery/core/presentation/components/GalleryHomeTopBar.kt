@@ -20,6 +20,7 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -114,7 +115,7 @@ fun GalleryHomeTopBar(
     revealState: GalleryHeaderRevealState? = null,
     statusBarInsets: WindowInsets = WindowInsets.statusBars,
 ) {
-    val controlColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f)
+    val controlColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.84f)
     val revealing = revealState != null && revealState.enabled
     // Leading status and filter fade out over the first half of the reveal.
     val chromeAlpha = { if (revealing) (1f - revealState!!.fraction * 2f).coerceIn(0f, 1f) else 1f }
@@ -165,37 +166,35 @@ fun GalleryHomeTopBar(
                 if (currentStatus != null) {
                     currentStatus()
                 } else if (!brandTitle.isNullOrBlank()) {
-                    Surface(
-                        onClick = onBrandClick,
-                        shape = CircleShape,
-                        color = controlColor,
-                        modifier = Modifier.testTag(GalleryHomeBrandTag),
+                    Row(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .clickable(onClick = onBrandClick)
+                            .padding(horizontal = 6.dp, vertical = 6.dp)
+                            .testTag(GalleryHomeBrandTag),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Row(
-                            modifier = Modifier.padding(start = 10.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Icon(
-                                painter = painterResource(Res.drawable.refra_mark),
-                                contentDescription = brandDescription,
-                                modifier = Modifier.size(26.dp).graphicsLayer {
-                                    scaleX = 1.75f
-                                    scaleY = 1.75f
-                                },
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                            Text(
-                                text = brandTitle,
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontWeight = FontWeight.SemiBold,
-                                    letterSpacing = (-0.3).sp,
-                                ),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
+                        Icon(
+                            painter = painterResource(Res.drawable.refra_mark),
+                            contentDescription = brandDescription,
+                            modifier = Modifier.size(22.dp).graphicsLayer {
+                                scaleX = 1.65f
+                                scaleY = 1.65f
+                            },
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            text = brandTitle,
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontSize = 19.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                letterSpacing = (-0.3).sp,
+                            ),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 } else {
                     IconButton(
@@ -209,9 +208,9 @@ fun GalleryHomeTopBar(
                         Icon(
                             painter = painterResource(Res.drawable.refra_mark),
                             contentDescription = brandDescription,
-                            modifier = Modifier.size(24.dp).graphicsLayer {
-                                scaleX = 1.75f
-                                scaleY = 1.75f
+                            modifier = Modifier.size(20.dp).graphicsLayer {
+                                scaleX = 1.65f
+                                scaleY = 1.65f
                             },
                             tint = MaterialTheme.colorScheme.primary,
                         )
@@ -256,6 +255,7 @@ fun GalleryHomeTopBar(
                                     Icon(
                                         imageVector = icon,
                                         contentDescription = action.contentDescription,
+                                        modifier = Modifier.size(20.dp),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }

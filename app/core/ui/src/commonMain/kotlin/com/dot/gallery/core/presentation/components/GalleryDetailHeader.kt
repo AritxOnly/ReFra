@@ -228,6 +228,7 @@ fun GalleryDetailTopBar(
             navigationIcon = navigationIcon ?: Icons.AutoMirrored.Filled.ArrowBack,
             hazeState = hazeState,
             scrolled = collapsed,
+            allowBlur = true,
             actions = if (hasActions) {
                 {
                     GallerySegmentedActionGroup(segmentSize = GalleryChrome.ToolbarButtonSize) {

@@ -199,7 +199,7 @@ fun SettingsItem(
                 ),
                 text = it,
                 style = MaterialTheme.typography.bodySmall,
-                fontSize = 14.sp,
+                fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -294,11 +294,11 @@ fun SettingsItem(
         isPressed.value || isFocused.value || isDragged.value || isHovered.value || focusState.hasFocus
     }
     val fullCornerRadius by animateDpAsState(
-        targetValue = if (isInteracting) 18.dp else 24.dp,
+        targetValue = if (isInteracting) 16.dp else 22.dp,
         label = "fullCornerRadius"
     )
     val normalCornerRadius by animateDpAsState(
-        targetValue = if (isInteracting) 14.dp else 4.dp,
+        targetValue = if (isInteracting) 12.dp else 4.dp,
         label = "normalCornerRadius"
     )
 
@@ -329,8 +329,8 @@ fun SettingsItem(
     }
     val paddingModifier =
         when (item.screenPosition) {
-            Position.Alone -> Modifier.padding(bottom = 16.dp)
-            Position.Bottom -> Modifier.padding(top = 1.dp, bottom = 16.dp)
+            Position.Alone -> Modifier.padding(bottom = 12.dp)
+            Position.Bottom -> Modifier.padding(top = 1.dp, bottom = 12.dp)
             Position.Middle -> Modifier.padding(vertical = 1.dp)
             Position.Top -> Modifier.padding(bottom = 1.dp)
         }
@@ -497,7 +497,7 @@ fun SettingsItem(
             if (item.isHeader) {
                 Column(
                     modifier = modifier
-                        .padding(top = 4.dp, bottom = 8.dp)
+                        .padding(top = 10.dp, bottom = 6.dp)
                         .maybeApply(
                             condition = applyPaddings,
                             modifier = Modifier.padding(horizontal = 16.dp)
@@ -505,23 +505,25 @@ fun SettingsItem(
                         .clip(shape)
                         .semantics { heading() }
                         .then(clickableModifier)
-                        .padding(horizontal = 8.dp)
+                        .padding(horizontal = 4.dp)
                         .widthIn(max = 600.dp)
                         .fillMaxWidth()
                 ) {
                     if (item.titleAnnotated != null) {
                         Text(
                             text = item.titleAnnotated!!,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(start = 8.dp)
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(start = 6.dp)
                         )
                     } else {
                         Text(
                             text = item.title,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(start = 8.dp)
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(start = 6.dp)
                         )
                     }
                 }
@@ -569,14 +571,12 @@ fun SettingsItem(
                         .then(borderModifier(shape))
                         .border(2.dp, focusBorderColor, shape)
                         .then(clickableModifier)
-                        .padding(horizontal = 8.dp)
-                        .then(if (!slimLayout) Modifier.padding(vertical = 4.dp) else Modifier)
+                        .padding(horizontal = 14.dp, vertical = if (slimLayout) 8.dp else 11.dp)
                         .widthIn(max = 600.dp)
                         .fillMaxWidth()
                         .graphicsLayer { this.alpha = alpha }
                 ) {
                     Row(
-                        modifier = Modifier.padding(8.dp).padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (item.icon != null || item.iconUri != null || item.iconRes != null || isLog) {
@@ -626,8 +626,8 @@ fun SettingsItem(
                                     Text(
                                         text = item.titleAnnotated ?: AnnotatedString(item.title),
                                         style = MaterialTheme.typography.titleMedium,
-                                        fontSize = 16.sp,
-                                        fontWeight = if (isLog) FontWeight.Medium else FontWeight.SemiBold,
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.Medium,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = if (isLog) 2 else Int.MAX_VALUE,
                                         overflow = TextOverflow.Ellipsis,
@@ -716,11 +716,11 @@ fun AlbumPreferenceItem(
         isPressed.value || isFocused.value || isDragged.value || isHovered.value || focusState.hasFocus
     }
     val fullCornerRadius by animateDpAsState(
-        targetValue = if (isInteracting) 18.dp else 24.dp,
+        targetValue = if (isInteracting) 16.dp else 22.dp,
         label = "fullCornerRadius"
     )
     val normalCornerRadius by animateDpAsState(
-        targetValue = if (isInteracting) 14.dp else 4.dp,
+        targetValue = if (isInteracting) 12.dp else 4.dp,
         label = "normalCornerRadius"
     )
 
@@ -1134,12 +1134,12 @@ fun CustomCircleIcon(
     contentColor: Color = MaterialTheme.colorScheme.onTertiary
 ) {
     val modifier = Modifier
-        .size(48.dp)
+        .size(38.dp)
         .background(
             color = containerColor,
             shape = CircleShape
         )
-        .padding(12.dp)
+        .padding(9.dp)
     if (iconRes != null) {
         Icon(
             modifier = modifier,

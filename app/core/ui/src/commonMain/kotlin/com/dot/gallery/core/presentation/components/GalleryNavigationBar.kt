@@ -21,7 +21,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -120,23 +122,22 @@ fun GalleryNavigationBarContent(
         label = "dockIndicatorAlpha",
     )
     val indicatorColor = MaterialTheme.colorScheme.secondaryContainer
-    val itemPadding = 8.dp
+    val itemPadding = 6.dp
     Box(
         modifier = modifier
-            .padding(horizontal = Spacing.ScreenHorizontal, vertical = Spacing.Medium),
+            .padding(horizontal = Spacing.ScreenHorizontal, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Row(
             modifier = Modifier
+                .wrapContentWidth()
                 .widthIn(max = GalleryChrome.DockMaxWidth)
-                .fillMaxWidth()
                 .testTag(GalleryNavigationDockTag),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(GalleryChrome.DockGap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
                 modifier = Modifier
-                    .weight(1f)
                     .height(ComponentSize.NavigationBarHeight)
                     .then(surfaceModifier)
                     .drawBehind {
@@ -145,9 +146,9 @@ fun GalleryNavigationBarContent(
                         val itemWidth = (size.width - pad * 2) / navigationItems.size
                         // Expressive pill stretches smoothly along travel direction while switching.
                         val travel = abs(position - target).coerceAtMost(1f)
-                        val width = (itemWidth - 4.dp.toPx()).coerceAtLeast(GalleryChrome.DockIndicatorWidth.toPx()) +
-                            12.dp.toPx() * travel
-                        val height = size.height - 16.dp.toPx()
+                        val width = (itemWidth - 2.dp.toPx()).coerceAtLeast(GalleryChrome.DockIndicatorWidth.toPx()) +
+                            10.dp.toPx() * travel
+                        val height = size.height - 12.dp.toPx()
                         val centre = pad + (position + 0.5f) * itemWidth
                         val x = if (layoutDirection == LayoutDirection.Rtl) size.width - centre else centre
                         drawRoundRect(
@@ -180,7 +181,7 @@ fun GalleryNavigationBarContent(
                     modifier = Modifier
                         .then(searchBoundsModifier)
                         .size(ComponentSize.NavigationBarHeight)
-                        .shadow(elevation = 4.dp, shape = CircleShape, clip = false)
+                        .shadow(elevation = 3.dp, shape = CircleShape, clip = false)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.primaryContainer)
                         .testTag(GalleryNavigationSearchTag),
@@ -188,7 +189,7 @@ fun GalleryNavigationBarContent(
                     Icon(
                         imageVector = Icons.Rounded.Search,
                         contentDescription = stringResource(Res.string.search_media),
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(20.dp),
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
@@ -211,27 +212,27 @@ fun RowScope.GalleryNavBarItem(
     Row(
         modifier = Modifier
             .height(ComponentSize.NavigationBarHeight)
-            .weight(1f)
+            .width(96.dp)
             .testTag(galleryNavigationItemTag(navItem.route))
             .selectable(
                 selected = isSelected,
                 role = Role.Tab,
                 onClick = { onClick(navItem.route) },
             )
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
     ) {
         Icon(
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(19.dp),
             imageVector = navItem.icon,
             contentDescription = navItem.name,
             tint = contentColor,
         )
         Text(
             text = navItem.name,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
             color = contentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

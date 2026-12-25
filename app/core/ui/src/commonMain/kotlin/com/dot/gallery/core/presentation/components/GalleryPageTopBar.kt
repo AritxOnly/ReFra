@@ -88,20 +88,30 @@ fun GalleryPageTopBar(
     titleColor: Color = Color.Unspecified,
     /** Background colour at rest before content scrolls underneath. */
     containerColor: Color = MaterialTheme.colorScheme.surface,
+    /** Keep backdrop blur only for immersive photo/media feed pages; utility/settings pages stay clean tonal. */
+    allowBlur: Boolean = false,
     /** Blur of the scrolled bar; null uses [rememberTopBarBlurStyle]. */
     blurStyle: HazeBlurStyle? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
 ) {
-    val blurred = hazeState != null && scrolled
-    val chromeColor = if (blurred) GalleryGlass.chrome else MaterialTheme.colorScheme.surfaceContainerHigh
-    val surfaceModifier = if (hazeState != null && scrolled) {
+    val blurred = allowBlur && hazeState != null && scrolled
+    val scrolledTonal by animateColorAsState(
+        targetValue = if (scrolled) MaterialTheme.colorScheme.surfaceContainerHigh else containerColor,
+        label = "pageTopBarContainer",
+    )
+    val chromeColor = when {
+        blurred -> GalleryGlass.chrome
+        allowBlur -> MaterialTheme.colorScheme.surfaceContainerHigh
+        else -> Color.Transparent
+    }
+    val surfaceModifier = if (blurred) {
         Modifier.hazeEffectScaled(
             state = hazeState,
             style = blurStyle ?: rememberTopBarBlurStyle(),
             glassContainerColor = containerColor,
         )
     } else {
-        Modifier.background(containerColor)
+        Modifier.background(if (allowBlur) containerColor else scrolledTonal)
     }
     CompositionLocalProvider(LocalTopBarChromeColor provides chromeColor) {
         Row(
@@ -109,9 +119,9 @@ fun GalleryPageTopBar(
                 .fillMaxWidth()
                 .then(surfaceModifier)
                 .windowInsetsPadding(statusBarInsets)
-                .padding(horizontal = Spacing.ScreenHorizontal, vertical = GalleryChrome.ToolbarVerticalPadding),
+                .padding(horizontal = if (allowBlur) Spacing.ScreenHorizontal else 8.dp, vertical = GalleryChrome.ToolbarVerticalPadding),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (allowBlur) 10.dp else 4.dp),
         ) {
             NavigationBackButton(
                 modifier = Modifier.size(GalleryChrome.ToolbarButtonSize),
@@ -129,11 +139,11 @@ fun GalleryPageTopBar(
                             Modifier
                                 .clip(RoundedCornerShape(12.dp))
                                 .clickable(role = Role.Button, onClick = onTitleClick)
-                                .padding(vertical = 8.dp)
+                                .padding(vertical = 6.dp)
                         } else Modifier
                     )
                     .padding(start = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
                     modifier = Modifier
@@ -142,6 +152,7 @@ fun GalleryPageTopBar(
                         .semantics { heading() },
                     text = title,
                     style = MaterialTheme.typography.titleLarge.copy(
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = (-0.3).sp,
                     ),
@@ -163,11 +174,20 @@ fun GalleryPageTopBar(
                 }
             }
             if (actions != null) {
-                GallerySegmentedActionGroup(
-                    surfaceModifier = Modifier.background(chromeColor),
-                    segmentSize = GalleryChrome.ToolbarButtonSize,
-                ) {
-                    ActionGroupRowScope.actions()
+                if (allowBlur) {
+                    GallerySegmentedActionGroup(
+                        surfaceModifier = Modifier.background(chromeColor),
+                        segmentSize = GalleryChrome.ToolbarButtonSize,
+                    ) {
+                        ActionGroupRowScope.actions()
+                    }
+                } else {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        actions()
+                    }
                 }
             }
         }
@@ -200,12 +220,13 @@ fun GalleryPageTopBarAction(
 ) {
     // Inside a connected group the group paints the surface; a lone action keeps its own.
     val inGroup = LocalActionSegmentSize.current != null
+    val chromeBg = LocalTopBarChromeColor.current ?: Color.Transparent
     Box(
         modifier = modifier
             .size(GalleryChrome.ToolbarButtonSize)
             .then(
-                if (inGroup) Modifier
-                else Modifier.background(LocalTopBarChromeColor.current ?: MaterialTheme.colorScheme.surfaceContainerHigh)
+                if (inGroup || chromeBg == Color.Transparent) Modifier
+                else Modifier.background(chromeBg)
             ),
         contentAlignment = Alignment.Center,
     ) {
@@ -213,6 +234,7 @@ fun GalleryPageTopBarAction(
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
+                modifier = Modifier.size(21.dp),
                 tint = tint.takeOrElse { MaterialTheme.colorScheme.onSurfaceVariant },
             )
         }

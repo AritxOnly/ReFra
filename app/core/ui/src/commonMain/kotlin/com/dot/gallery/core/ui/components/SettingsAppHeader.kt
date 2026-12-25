@@ -181,7 +181,7 @@ fun SettingsAppHeader(
                     painter = icon,
                     contentDescription = null,
                     modifier = Modifier
-                        .size(48.dp)
+                        .size(40.dp)
                         .clip(CircleShape),
                 )
             }

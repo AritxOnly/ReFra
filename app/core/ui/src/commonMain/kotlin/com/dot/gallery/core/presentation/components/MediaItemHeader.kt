@@ -57,22 +57,24 @@ fun MediaItemHeader(
         modifier
             .padding(
                 horizontal = 16.dp,
-                vertical = 12.dp
+                vertical = 10.dp
             )
             .fillMaxWidth()
     }
     val bigModifier = remember(modifier, bigHeaderOnly) {
         modifier
             .padding(horizontal = 16.dp)
-            .padding(top = 36.dp, bottom = if (bigHeaderOnly) 12.dp else 4.dp)
+            .padding(top = 24.dp, bottom = if (bigHeaderOnly) 8.dp else 2.dp)
     }
-    val bigTextStyle = MaterialTheme.typography.headlineSmall.copy(
+    val bigTextStyle = MaterialTheme.typography.titleLarge.copy(
+        fontSize = 20.sp,
         fontWeight = FontWeight.Bold,
-        letterSpacing = (-0.4).sp,
+        letterSpacing = (-0.3).sp,
     )
-    val smallTextStyle = MaterialTheme.typography.titleMedium.copy(
+    val smallTextStyle = MaterialTheme.typography.titleSmall.copy(
+        fontSize = 14.sp,
         fontWeight = FontWeight.SemiBold,
-        letterSpacing = (-0.2).sp,
+        letterSpacing = (-0.1).sp,
     )
     val headerModifier by rememberedDerivedState(showAsBig) {
         if (showAsBig) bigModifier else smallModifier

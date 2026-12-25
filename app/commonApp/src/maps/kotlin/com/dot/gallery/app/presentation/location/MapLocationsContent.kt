@@ -705,6 +705,7 @@ fun MapLocationsContent(
                     count = sortedGeoMedia.size.takeIf { it > 0 }?.toString(),
                     hazeState = sheetHazeState,
                     scrolled = true,
+                    allowBlur = true,
                     blurStyle = rememberSurfaceTopBarBlurStyle(),
                     titleColor = if (!allowBlur || effectiveMapIsDark == isDark) ComposeColor.Unspecified
                     else MaterialTheme.colorScheme.inverseOnSurface,

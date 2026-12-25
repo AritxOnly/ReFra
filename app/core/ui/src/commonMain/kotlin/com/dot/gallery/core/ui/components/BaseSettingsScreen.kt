@@ -10,41 +10,46 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
-import com.dot.gallery.ui.theme.isDarkTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dot.gallery.core.PreferenceType
 import com.dot.gallery.core.SettingsEntity
-import com.dot.gallery.core.presentation.components.GalleryPageTopBar
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.rememberHazeState
+import com.dot.gallery.core.presentation.components.NavigationBackButton
+import com.dot.gallery.ui.theme.isDarkTheme
 
 
 /**
- * Shared settings-screen scaffold: [GalleryPageTopBar] header (the transparent blur bar once the
- * list scrolls under it), grouped preference list, initial focus for the first actionable row.
- *
- * [searchSink], when provided, receives `(route, titles)` for every non-header
- * toggle row so a platform search registry (Android: Help settings
- * search) can index them without this module knowing the registry exists.
+ * Shared settings-screen scaffold modeled directly on Android 16 / FlashMemory M3E:
+ * collapsible [MediumFlexibleTopAppBar] with clean Monet tonal transition (no backdrop blur),
+ * grouped preference cards on a tonal canvas, and initial focus for the first actionable row.
  */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BaseSettingsScreen(
     title: String,
@@ -87,25 +92,46 @@ fun BaseSettingsScreen(
             }
         },
     )
-    // The page's only haze source: the top bar blurs it once rows scroll underneath.
-    val hazeState = rememberHazeState()
-    val scrolled by remember(listState) { derivedStateOf { listState.canScrollBackward } }
-    val canvasColor = if (isDarkTheme()) {
-        MaterialTheme.colorScheme.surface
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
+    val dark = isDarkTheme()
+    val colors = MaterialTheme.colorScheme
+    val canvasColor = if (dark) colors.surface else colors.surfaceContainer
+    val scrolledTopBarColor = if (dark) colors.surfaceContainer else colors.surfaceContainerHigh
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
     Scaffold(
-        modifier = Modifier.semantics { paneTitle = title },
+        modifier = Modifier
+            .nestedScroll(scrollBehavior.nestedScrollConnection)
+            .semantics { paneTitle = title },
         containerColor = canvasColor,
         topBar = {
-            GalleryPageTopBar(
-                title = title,
-                onBack = onBack,
-                hazeState = hazeState,
-                scrolled = scrolled,
-                containerColor = canvasColor,
-                actions = actions,
+            MediumFlexibleTopAppBar(
+                scrollBehavior = scrollBehavior,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = canvasColor,
+                    scrolledContainerColor = scrolledTopBarColor,
+                    titleContentColor = colors.onSurface,
+                    navigationIconContentColor = colors.onSurface,
+                    actionIconContentColor = colors.onSurfaceVariant,
+                ),
+                navigationIcon = {
+                    NavigationBackButton(
+                        paddingModifier = Modifier.padding(start = 4.dp),
+                        containerColor = Color.Transparent,
+                        forcedAction = onBack,
+                    )
+                },
+                title = {
+                    Text(
+                        text = title,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = (-0.4).sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                actions = {
+                    actions?.invoke(this)
+                },
             )
         }
     ) { padding ->
@@ -113,12 +139,11 @@ fun BaseSettingsScreen(
             state = listState,
             modifier = Modifier
                 .fillMaxSize()
-                .hazeSource(hazeState)
                 .settingsFocusGroup(),
             contentPadding = PaddingValues(
                 start = padding.calculateStartPadding(LocalLayoutDirection.current),
                 end = padding.calculateEndPadding(LocalLayoutDirection.current),
-                top = 8.dp + padding.calculateTopPadding(),
+                top = 4.dp + padding.calculateTopPadding(),
                 bottom = 24.dp + padding.calculateBottomPadding()
             ),
         ) {

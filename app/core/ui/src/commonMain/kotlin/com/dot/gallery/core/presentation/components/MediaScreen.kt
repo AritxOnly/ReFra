@@ -349,6 +349,7 @@ fun <T: Media> MediaScreen(
                     navigationIcon = if (isSelectionActive) Icons.Outlined.Close else Icons.AutoMirrored.Filled.ArrowBack,
                     hazeState = hazeState,
                     scrolled = if (detailHeader) headerCollapsed else gridScrolled,
+                    allowBlur = true,
                     actions = navActionsContent?.let { content ->
                         {
                             val expandedDropDown = rememberSaveable { mutableStateOf(false) }
