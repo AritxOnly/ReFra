@@ -234,7 +234,7 @@ fun GalleryPageTopBarAction(
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
-                modifier = Modifier.size(21.dp),
+                modifier = Modifier.size(22.dp),
                 tint = tint.takeOrElse { MaterialTheme.colorScheme.onSurfaceVariant },
             )
         }

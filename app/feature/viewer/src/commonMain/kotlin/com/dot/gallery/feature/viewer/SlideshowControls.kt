@@ -39,7 +39,7 @@ fun SlideshowControls(
 ) {
     GallerySegmentedActionGroup(
         surfaceModifier = Modifier.overPhotoSurface(RoundedCornerShape(100)),
-        segmentSize = 48.dp,
+        segmentSize = com.dot.gallery.ui.theme.GalleryChrome.ToolbarButtonSize,
     ) {
         IconButton(onClick = onPrevious) {
             Icon(

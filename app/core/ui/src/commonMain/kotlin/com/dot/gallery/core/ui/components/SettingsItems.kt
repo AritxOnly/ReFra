@@ -198,8 +198,7 @@ fun SettingsItem(
                     modifier = Modifier.padding(top = 2.dp)
                 ),
                 text = it,
-                style = MaterialTheme.typography.bodySmall,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -294,11 +293,11 @@ fun SettingsItem(
         isPressed.value || isFocused.value || isDragged.value || isHovered.value || focusState.hasFocus
     }
     val fullCornerRadius by animateDpAsState(
-        targetValue = if (isInteracting) 16.dp else 22.dp,
+        targetValue = if (isInteracting) 18.dp else 24.dp,
         label = "fullCornerRadius"
     )
     val normalCornerRadius by animateDpAsState(
-        targetValue = if (isInteracting) 12.dp else 4.dp,
+        targetValue = if (isInteracting) 12.dp else 6.dp,
         label = "normalCornerRadius"
     )
 
@@ -497,7 +496,7 @@ fun SettingsItem(
             if (item.isHeader) {
                 Column(
                     modifier = modifier
-                        .padding(top = 10.dp, bottom = 6.dp)
+                        .padding(top = 14.dp, bottom = 6.dp)
                         .maybeApply(
                             condition = applyPaddings,
                             modifier = Modifier.padding(horizontal = 16.dp)
@@ -513,16 +512,16 @@ fun SettingsItem(
                         Text(
                             text = item.titleAnnotated!!,
                             color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(start = 6.dp)
                         )
                     } else {
                         Text(
                             text = item.title,
                             color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(start = 6.dp)
                         )
                     }
@@ -571,7 +570,7 @@ fun SettingsItem(
                         .then(borderModifier(shape))
                         .border(2.dp, focusBorderColor, shape)
                         .then(clickableModifier)
-                        .padding(horizontal = 14.dp, vertical = if (slimLayout) 8.dp else 11.dp)
+                        .padding(horizontal = 16.dp, vertical = if (slimLayout) 10.dp else 14.dp)
                         .widthIn(max = 600.dp)
                         .fillMaxWidth()
                         .graphicsLayer { this.alpha = alpha }
@@ -581,7 +580,7 @@ fun SettingsItem(
                     ) {
                         if (item.icon != null || item.iconUri != null || item.iconRes != null || isLog) {
                             Box(
-                                modifier = Modifier.padding(end = 12.dp)
+                                modifier = Modifier.padding(end = 14.dp)
                             ) {
                                 icon()
                             }
@@ -625,8 +624,7 @@ fun SettingsItem(
                                 val titleText: @Composable (Modifier) -> Unit = { textModifier ->
                                     Text(
                                         text = item.titleAnnotated ?: AnnotatedString(item.title),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontSize = 15.sp,
+                                        style = MaterialTheme.typography.bodyLarge,
                                         fontWeight = FontWeight.Medium,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = if (isLog) 2 else Int.MAX_VALUE,
@@ -716,11 +714,11 @@ fun AlbumPreferenceItem(
         isPressed.value || isFocused.value || isDragged.value || isHovered.value || focusState.hasFocus
     }
     val fullCornerRadius by animateDpAsState(
-        targetValue = if (isInteracting) 16.dp else 22.dp,
+        targetValue = if (isInteracting) 18.dp else 24.dp,
         label = "fullCornerRadius"
     )
     val normalCornerRadius by animateDpAsState(
-        targetValue = if (isInteracting) 12.dp else 4.dp,
+        targetValue = if (isInteracting) 12.dp else 6.dp,
         label = "normalCornerRadius"
     )
 
@@ -1134,12 +1132,12 @@ fun CustomCircleIcon(
     contentColor: Color = MaterialTheme.colorScheme.onTertiary
 ) {
     val modifier = Modifier
-        .size(38.dp)
+        .size(42.dp)
         .background(
             color = containerColor,
             shape = CircleShape
         )
-        .padding(9.dp)
+        .padding(10.dp)
     if (iconRes != null) {
         Icon(
             modifier = modifier,

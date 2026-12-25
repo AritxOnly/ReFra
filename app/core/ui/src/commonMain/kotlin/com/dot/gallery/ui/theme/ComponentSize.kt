@@ -10,8 +10,8 @@ import androidx.compose.ui.unit.dp
 /** Shared component sizes with accessibility-sensitive minimums. */
 object ComponentSize {
     val MinimumTouchTarget = 48.dp
-    val ButtonHeight = 48.dp
-    val NavigationBarHeight = 52.dp
+    val ButtonHeight = 52.dp
+    val NavigationBarHeight = 60.dp
     val NavigationRailWidth = 80.dp
-    val StateIcon = 84.dp
+    val StateIcon = 88.dp
 }

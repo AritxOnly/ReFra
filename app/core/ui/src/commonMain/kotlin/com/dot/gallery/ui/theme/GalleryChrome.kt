@@ -9,13 +9,13 @@ import androidx.compose.ui.unit.dp
 
 /** Geometry shared by the home toolbar, floating dock and rail, and gallery detail panes. */
 object GalleryChrome {
-    val ToolbarButtonSize = 40.dp
-    val ToolbarVerticalPadding = 4.dp
+    val ToolbarButtonSize = 44.dp
+    val ToolbarVerticalPadding = 6.dp
     val ToolbarCornerRadius = 24.dp
-    val DockMaxWidth = 296.dp
+    val DockMaxWidth = 324.dp
     val DockGap = 8.dp
-    val DockIndicatorWidth = 48.dp
-    val DockIndicatorHeight = 36.dp
+    val DockIndicatorWidth = 52.dp
+    val DockIndicatorHeight = 46.dp
     val IndicatorCornerRadius = 12.dp
     val PaneGap = 12.dp
     val PaneCornerRadius = 28.dp
@@ -43,7 +43,7 @@ object GalleryChrome {
     val RailWidth = RailStartPadding + RailItemWidth + RailContentGap
 
     // Connected action group used by the viewer.
-    val ActionSegmentSize = 46.dp
+    val ActionSegmentSize = 48.dp
     val ActionSegmentGap = 1.dp
     val ActionSegmentInnerRadius = 4.dp
     val ActionGroupCornerRadius = 26.dp

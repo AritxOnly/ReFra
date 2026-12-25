@@ -106,6 +106,7 @@ fun BaseSettingsScreen(
         topBar = {
             MediumFlexibleTopAppBar(
                 scrollBehavior = scrollBehavior,
+                expandedHeight = 128.dp,
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = canvasColor,
                     scrolledContainerColor = scrolledTopBarColor,

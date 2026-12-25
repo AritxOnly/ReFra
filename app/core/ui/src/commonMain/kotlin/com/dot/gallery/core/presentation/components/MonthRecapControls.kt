@@ -81,10 +81,10 @@ fun OverPhotoButton(
         contentDescription = null,
         tint = Color.White,
         modifier = modifier
-            .size(48.dp)
+            .size(com.dot.gallery.ui.theme.GalleryChrome.ToolbarButtonSize)
             .overPhotoSurface(CircleShape)
             .clickable(onClickLabel = contentDescription, onClick = onClick)
-            .padding(12.dp)
+            .padding(11.dp)
             .semantics { this.contentDescription = contentDescription },
     )
 }
@@ -152,13 +152,19 @@ fun OverPhotoRecapChrome(
         OverPhotoButton(Icons.AutoMirrored.Filled.ArrowBack, backLabel, onBack)
         GallerySegmentedActionGroup(
             surfaceModifier = Modifier.overPhotoSurface(RoundedCornerShape(24.dp)),
-            segmentSize = 48.dp,
+            segmentSize = com.dot.gallery.ui.theme.GalleryChrome.ToolbarButtonSize,
         ) {
-            IconButton(onClick = onTogglePlay) {
-                Icon(playPauseIcon, contentDescription = playPauseLabel, tint = Color.White)
+            IconButton(
+                onClick = onTogglePlay,
+                modifier = Modifier.size(com.dot.gallery.ui.theme.GalleryChrome.ToolbarButtonSize),
+            ) {
+                Icon(playPauseIcon, contentDescription = playPauseLabel, tint = Color.White, modifier = Modifier.size(22.dp))
             }
-            IconButton(onClick = onSlideshow) {
-                Icon(Icons.Outlined.Slideshow, contentDescription = slideshowLabel, tint = Color.White)
+            IconButton(
+                onClick = onSlideshow,
+                modifier = Modifier.size(com.dot.gallery.ui.theme.GalleryChrome.ToolbarButtonSize),
+            ) {
+                Icon(Icons.Outlined.Slideshow, contentDescription = slideshowLabel, tint = Color.White, modifier = Modifier.size(22.dp))
             }
         }
     }

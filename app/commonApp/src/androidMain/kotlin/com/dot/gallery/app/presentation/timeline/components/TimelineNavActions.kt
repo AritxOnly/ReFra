@@ -145,6 +145,7 @@ fun TimelineNavActions(extraItems: List<OptionItem> = emptyList()) {
             Icon(
                 imageVector = Icons.Rounded.MoreVert,
                 contentDescription = menuTitle,
+                modifier = Modifier.size(22.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

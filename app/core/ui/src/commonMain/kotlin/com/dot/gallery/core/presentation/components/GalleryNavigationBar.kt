@@ -122,10 +122,10 @@ fun GalleryNavigationBarContent(
         label = "dockIndicatorAlpha",
     )
     val indicatorColor = MaterialTheme.colorScheme.secondaryContainer
-    val itemPadding = 6.dp
+    val itemPadding = 7.dp
     Box(
         modifier = modifier
-            .padding(horizontal = Spacing.ScreenHorizontal, vertical = 10.dp),
+            .padding(horizontal = Spacing.ScreenHorizontal, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
         Row(
@@ -148,7 +148,7 @@ fun GalleryNavigationBarContent(
                         val travel = abs(position - target).coerceAtMost(1f)
                         val width = (itemWidth - 2.dp.toPx()).coerceAtLeast(GalleryChrome.DockIndicatorWidth.toPx()) +
                             10.dp.toPx() * travel
-                        val height = size.height - 12.dp.toPx()
+                        val height = size.height - 14.dp.toPx()
                         val centre = pad + (position + 0.5f) * itemWidth
                         val x = if (layoutDirection == LayoutDirection.Rtl) size.width - centre else centre
                         drawRoundRect(
@@ -180,7 +180,7 @@ fun GalleryNavigationBarContent(
                     onClick = onSearchClick,
                     modifier = Modifier
                         .then(searchBoundsModifier)
-                        .size(ComponentSize.NavigationBarHeight)
+                        .size(56.dp)
                         .shadow(elevation = 3.dp, shape = CircleShape, clip = false)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.primaryContainer)
@@ -189,7 +189,7 @@ fun GalleryNavigationBarContent(
                     Icon(
                         imageVector = Icons.Rounded.Search,
                         contentDescription = stringResource(Res.string.search_media),
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(22.dp),
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
@@ -212,27 +212,27 @@ fun RowScope.GalleryNavBarItem(
     Row(
         modifier = Modifier
             .height(ComponentSize.NavigationBarHeight)
-            .width(96.dp)
+            .width(104.dp)
             .testTag(galleryNavigationItemTag(navItem.route))
             .selectable(
                 selected = isSelected,
                 role = Role.Tab,
                 onClick = { onClick(navItem.route) },
             )
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     ) {
         Icon(
-            modifier = Modifier.size(19.dp),
+            modifier = Modifier.size(20.dp),
             imageVector = navItem.icon,
             contentDescription = navItem.name,
             tint = contentColor,
         )
         Text(
             text = navItem.name,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
             color = contentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

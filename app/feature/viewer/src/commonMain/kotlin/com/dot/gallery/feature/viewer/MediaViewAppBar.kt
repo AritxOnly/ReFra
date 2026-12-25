@@ -65,6 +65,7 @@ import com.dot.gallery.core.ui.util.rememberedDerivedState
 import com.dot.gallery.domain.model.Media
 import com.dot.gallery.domain.util.isVideo
 import com.dot.gallery.ui.theme.BlackScrim
+import com.dot.gallery.ui.theme.GalleryChrome
 import com.dot.gallery.ui.theme.WhiterBlackScrim
 import com.dot.gallery.ui.theme.isDarkTheme
 import dev.chrisbanes.haze.blur.materials.HazeMaterials
@@ -163,7 +164,7 @@ fun MediaViewAppBar(
                     )
                     .padding(top = paddingValues.calculateTopPadding())
                     .padding(start = 4.dp, end = if (showInfo) 4.dp else 16.dp)
-                    .padding(vertical = 8.dp)
+                    .padding(vertical = GalleryChrome.ToolbarVerticalPadding)
                     .then(modifier)
                     .fillMaxWidth(),
             ) {
@@ -207,14 +208,17 @@ fun MediaViewAppBar(
                         .align(Alignment.CenterStart)
                         .padding(horizontal = 8.dp),
                     surfaceModifier = groupSurface,
-                    segmentSize = 48.dp,
+                    segmentSize = GalleryChrome.ToolbarButtonSize,
                 ) {
-                    IconButton(onClick = onGoBack) {
+                    IconButton(
+                        onClick = onGoBack,
+                        modifier = Modifier.size(GalleryChrome.ToolbarButtonSize),
+                    ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                             contentDescription = stringResource(Res.string.back_cd),
                             tint = contentColor,
-                            modifier = Modifier.height(48.dp)
+                            modifier = Modifier.size(22.dp)
                         )
                     }
                     topStartAction?.invoke(followTheme)
@@ -264,7 +268,7 @@ fun MediaViewAppBar(
                         .align(Alignment.CenterEnd)
                         .padding(horizontal = 8.dp),
                     surfaceModifier = groupSurface,
-                    segmentSize = 48.dp,
+                    segmentSize = GalleryChrome.ToolbarButtonSize,
                 ) {
                     scanButton?.invoke(followTheme)
                     topEndAction?.invoke(followTheme)
@@ -274,12 +278,15 @@ fun MediaViewAppBar(
                         enter = innerEnter,
                         exit = innerExit
                     ) {
-                        IconButton(onClick = onShowInfo) {
+                        IconButton(
+                            onClick = onShowInfo,
+                            modifier = Modifier.size(GalleryChrome.ToolbarButtonSize),
+                        ) {
                             Icon(
                                 imageVector = Icons.Outlined.Info,
                                 contentDescription = stringResource(Res.string.media_info),
                                 tint = contentColor,
-                                modifier = Modifier.height(48.dp)
+                                modifier = Modifier.size(22.dp)
                             )
                         }
                     }

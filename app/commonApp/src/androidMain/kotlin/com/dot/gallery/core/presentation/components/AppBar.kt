@@ -505,12 +505,12 @@ fun AppBarContainer(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(80.dp)
+                                    .height(96.dp)
                                     .background(
                                         Brush.verticalGradient(
                                             colors = listOf(
                                                 Color.Transparent,
-                                                surfaceColor.copy(alpha = 0.68f),
+                                                surfaceColor.copy(alpha = 0.72f),
                                                 surfaceColor,
                                             )
                                         )

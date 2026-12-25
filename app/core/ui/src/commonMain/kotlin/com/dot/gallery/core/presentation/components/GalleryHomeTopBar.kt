@@ -173,12 +173,12 @@ fun GalleryHomeTopBar(
                             .padding(horizontal = 6.dp, vertical = 6.dp)
                             .testTag(GalleryHomeBrandTag),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.refra_mark),
                             contentDescription = brandDescription,
-                            modifier = Modifier.size(22.dp).graphicsLayer {
+                            modifier = Modifier.size(24.dp).graphicsLayer {
                                 scaleX = 1.65f
                                 scaleY = 1.65f
                             },
@@ -187,7 +187,7 @@ fun GalleryHomeTopBar(
                         Text(
                             text = brandTitle,
                             style = MaterialTheme.typography.titleLarge.copy(
-                                fontSize = 19.sp,
+                                fontSize = 20.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 letterSpacing = (-0.3).sp,
                             ),
@@ -208,7 +208,7 @@ fun GalleryHomeTopBar(
                         Icon(
                             painter = painterResource(Res.drawable.refra_mark),
                             contentDescription = brandDescription,
-                            modifier = Modifier.size(20.dp).graphicsLayer {
+                            modifier = Modifier.size(22.dp).graphicsLayer {
                                 scaleX = 1.65f
                                 scaleY = 1.65f
                             },
@@ -255,7 +255,7 @@ fun GalleryHomeTopBar(
                                     Icon(
                                         imageVector = icon,
                                         contentDescription = action.contentDescription,
-                                        modifier = Modifier.size(20.dp),
+                                        modifier = Modifier.size(22.dp),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }

@@ -82,14 +82,14 @@ fun SummaryCard(
     Column(
         modifier = modifier
             .settingsContentWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(24.dp))
             .background(containerColor)
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             when {
                 badge != null -> badge()
@@ -113,7 +113,7 @@ fun SummaryCard(
                 if (body != null) {
                     Text(
                         text = body,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = contentColor,
                         modifier = bodyModifier,
                     )

@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.RectangleShape
 import com.dot.gallery.core.presentation.components.LocalActionSegmentSize
+import com.dot.gallery.ui.theme.GalleryChrome
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.dot.gallery.domain.model.Media
@@ -82,7 +83,7 @@ fun <T : Media> MediaViewButton(
         val segmentSize = LocalActionSegmentSize.current
         Box(
             modifier = Modifier
-                .size(segmentSize ?: 48.dp)
+                .size(segmentSize ?: GalleryChrome.ToolbarButtonSize)
                 .clip(if (segmentSize != null) RectangleShape else CircleShape)
                 .combinedClickable(
                     enabled = enabled,
@@ -106,7 +107,7 @@ fun <T : Media> MediaViewButton(
                 imageVector = imageVector,
                 colorFilter = if (tintIcon) ColorFilter.tint(tintColor) else null,
                 contentDescription = title,
-                modifier = Modifier.size(24.dp).then(iconModifier)
+                modifier = Modifier.size(22.dp).then(iconModifier)
             )
         }
     }
